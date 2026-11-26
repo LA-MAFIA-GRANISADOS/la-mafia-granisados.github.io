@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>La Mafia Granizados · Pedidos</title>
+  <meta name="description" content="Pide tu granizado desde la mesa escaneando el código QR.">
+  <meta name="theme-color" content="#0B0B10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="La Mafia">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="humo" aria-hidden="true"><i></i><i></i><i></i></div>
+  <canvas id="fondo" aria-hidden="true"></canvas>
+
+  <!-- ================= CLIENTE: MENÚ ================= -->
+  <section class="view" data-view="menu">
+    <header class="top">
+      <img src="assets/logo.png" alt="La Mafia Granizados" class="top-logo" id="logo" draggable="false">
+      <div class="top-txt">
+        <b>La Mafia</b>
+        <span id="mesaTxt">Para llevar</span>
+      </div>
+      <a href="#pedido" class="top-btn" id="btnMiPedido" hidden><span class="pulse"></span>Mi pedido</a>
+    </header>
+
+    <div class="hero-wrap">
+      <div class="slides" id="hero"></div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <div class="cupon-bar" id="cuponBar" hidden></div>
+    <button class="familia" id="familia" data-a="familia"></button>
+
+    <nav class="chips" id="chips" aria-label="Categorías"></nav>
+    <div class="grid" id="grid"></div>
+
+    <footer class="pie">
+      <img src="assets/logo.png" alt="">
+      <p><b>Los mejores granizados de Duitama</b></p>
+      <p id="dir"></p>
+      <a id="ig" target="_blank" rel="noopener">@lamafiagranizados</a>
+    </footer>
+  </section>
+
+  <!-- ================= CLIENTE: SEGUIMIENTO ================= -->
+  <section class="view" data-view="pedido" hidden>
+    <header class="top">
+      <a href="#menu" class="back" aria-label="Volver al menú"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <div class="top-txt"><b>Tu encargo</b><span id="segSub"></span></div>
+    </header>
+    <div id="seguimiento"></div>
+  </section>
+
+  <!-- ================= PERSONAL: PANEL ================= -->
+  <section class="view panel" data-view="panel" hidden>
+    <aside class="side">
+      <div class="side-brand"><img src="assets/logo.png" alt=""><div><b>La Mafia</b><span>Panel de la barra</span></div></div>
+      <nav class="side-nav" id="sideNav">
+        <a href="#barra" data-sub="inicio"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>Inicio</span></a>
+        <a href="#pedidos" data-sub="pedidos"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2" fill="currentColor"/><rect x="14" y="3" width="7" height="7" rx="2" fill="currentColor"/><rect x="3" y="14" width="7" height="7" rx="2" fill="currentColor"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" stroke="currentColor" stroke-width="2"/></svg><span>Pedidos QR</span><i class="badge-n" id="nPedidos" hidden></i></a>
+        <a href="#reportes" data-sub="reportes"><svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" rx="1.5" fill="currentColor"/><rect x="10" y="7" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="17" y="3" width="4" height="18" rx="1.5" fill="currentColor"/></svg><span>Reportes</span></a>
+        <a href="#inventario" data-sub="inventario"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4M12 11v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Inventario</span><i class="badge-n warn" id="nInv" hidden></i></a>
+        <a href="#opiniones" data-sub="opiniones"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z" fill="currentColor"/></svg><span>Opiniones</span></a>
+        <a href="#mesas" class="solo-side"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" stroke="currentColor" stroke-width="2"/></svg><span>QR de mesas</span></a>
+        <a href="#menu" class="solo-side"><svg viewBox="0 0 24 24"><path d="M6 3h12l-1.6 17.2a1 1 0 0 1-1 .8H8.6a1 1 0 0 1-1-.8z M9 3l2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Ver menú cliente</span></a>
+        <button class="solo-side" id="salir"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cerrar sesión</span></button>
+      </nav>
+      <div class="side-clock"><span class="en-linea"><i></i>Sistema en línea</span><b id="sideHora"></b><small id="sideFecha"></small></div>
+    </aside>
+
+    <div class="panel-main">
+      <header class="p-top">
+        <button class="turno" id="turno"></button>
+        <div class="p-hola"><b id="hola"></b><span>Que tengas un excelente día vendiendo</span></div>
+        <div class="p-acc">
+          <button class="ic-btn" id="btnSonido" aria-label="Sonido"></button>
+          <a href="#pedidos" class="ic-btn" aria-label="Pedidos nuevos"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><i class="campana-n" id="campanaN" hidden></i></a>
+          <a href="#mesas" class="ic-btn solo-movil" aria-label="QR de mesas"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z" stroke="currentColor" stroke-width="2"/></svg></a>
+          <a href="#menu" class="ic-btn solo-movil" aria-label="Menú del cliente"><svg viewBox="0 0 24 24"><path d="M6 3h12l-1.6 17.2a1 1 0 0 1-1 .8H8.6a1 1 0 0 1-1-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
+        </div>
+      </header>
+
+      <!-- Inicio -->
+      <div class="sub" data-sub="inicio">
+        <div class="kpi-row" id="kpiRow"></div>
+        <div class="p-grid">
+          <section class="glass sabores">
+            <div class="sec-h"><h3><span class="sec-ico"></span>Nuestros sabores</h3>
+              <label class="p-search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="qPos" placeholder="Buscar sabor…" autocomplete="off"></label>
+            </div>
+            <div class="seg-ios" id="catPos"></div>
+            <div class="pos-grid" id="posGrid"></div>
+          </section>
+          <section class="glass venta" id="ventaBox"></section>
+        </div>
+        <div class="widgets" id="widgets"></div>
+      </div>
+
+      <!-- Pedidos QR -->
+      <div class="sub" data-sub="pedidos" hidden>
+        <h2 class="p-title">Pedidos por QR <small id="relojPed"></small></h2>
+        <div class="tablero" id="tablero"></div>
+      </div>
+
+      <!-- Reportes -->
+      <div class="sub" data-sub="reportes" hidden>
+        <h2 class="p-title">Reportes de hoy <button class="pill-btn" id="copiarRep">Copiar resumen</button></h2>
+        <div id="reportes"></div>
+      </div>
+
+      <!-- Inventario -->
+      <div class="sub" data-sub="inventario" hidden>
+        <h2 class="p-title">Inventario en tiempo real <button class="pill-btn" id="resetInv">Restablecer</button></h2>
+        <p class="p-sub">Se descuenta solo con cada venta: vaso, pitillo, hielo, el sabor y los toppings.</p>
+        <div class="seg-ios" id="filInv"></div>
+        <div id="inventario"></div>
+      </div>
+
+      <!-- Opiniones -->
+      <div class="sub" data-sub="opiniones" hidden>
+        <h2 class="p-title">Lo que dicen los clientes</h2>
+        <section class="resenas-box" id="resenasBox"></section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PERSONAL: QR DE MESAS ================= -->
+  <section class="view mesas" data-view="mesas" hidden>
+    <header class="top no-print">
+      <a href="#barra" class="back" aria-label="Volver al panel"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <div class="top-txt"><b>Códigos QR</b><span>Uno por mesa, para imprimir</span></div>
+      <label class="num no-print">Mesas <input type="number" id="numMesas" min="1" max="40" inputmode="numeric"></label>
+      <button class="top-btn" id="imprimir">Imprimir</button>
+    </header>
+    <div class="qr-grid" id="qrGrid"></div>
+  </section>
+
+  <!-- Barra flotante del carrito -->
+  <button class="carrito-bar" id="carritoBar" hidden>
+    <span class="cb-n" id="cbN">0</span>
+    <span class="cb-t">Ver mi encargo</span>
+    <span class="cb-p" id="cbP">$0</span>
+  </button>
+
+  <!-- Hoja modal -->
+  <div class="backdrop" id="backdrop" hidden></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden>
+    <div class="grabber"></div>
+    <div id="sheetBody"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <script src="js/qrcode.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/fondo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
