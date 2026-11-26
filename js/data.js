@@ -25,52 +25,54 @@ const CATEGORIAS = [
   { id: 'licor', nombre: 'Con licor' }
 ];
 
-/* colores: [arriba, abajo] del granizado · paleta: color de la paleta o null */
+/* colores: [arriba, abajo] para el brillo · capas: sabores del vaso de arriba hacia abajo [nombre, color]
+   lleva: lo que contiene (se muestra al cliente) · paleta: color de la paleta o null
+   Las capas y lo que lleva cada uno son de ejemplo: ajústalos con la receta real. */
 const PRODUCTOS = [
   {
-    id: 'picante', fruta: 'mango', insumos: { pulpaMango: 1, paleta: 1 },  nombre: 'El Picante', cat: 'picantes', precio: 15000, real: true,
+    id: 'picante', capas: [['Mango', '#FFB31A'], ['Maracuyá', '#FFD23F'], ['Chamoy', '#D0182F']], lleva: ['Granizado de mango y maracuyá', 'Paleta de lulo-mango', 'Chamoy', 'Tajín en el borde', 'Trocitos de mango'], fruta: 'mango', insumos: { pulpaMango: 1, paleta: 1 },  nombre: 'El Picante', cat: 'picantes', precio: 15000, real: true,
     tag: 'Favorito de la familia',
     desc: 'Granizado de mango con paleta de lulo mango, chamoy y Tajín en el borde.',
     colores: ['#FFB31A', '#FF6A00'], paleta: '#FFD23F', crema: false, picante: 2, licorOk: true
   },
   {
-    id: 'dracula', fruta: 'fresa', insumos: { paletaDracula: 1, leche: 1 },  nombre: 'Edición Drácula', cat: 'cremosos', precio: 16000, real: true,
+    id: 'dracula', capas: [['Fresa', '#FF4D7E'], ['Vainilla', '#FFE4EC'], ['Frutos rojos', '#B3122B']], lleva: ['Base cremosa', 'Paleta Drácula', 'Sirope de fresa', 'Crema batida', 'Frutos rojos'], fruta: 'fresa', insumos: { paletaDracula: 1, leche: 1 },  nombre: 'Edición Drácula', cat: 'cremosos', precio: 16000, real: true,
     tag: 'Edición limitada',
     desc: 'Cremoso, con el sabor inigualable de la paleta Drácula. Presentación de 16 onzas.',
     colores: ['#FF5C8A', '#C8102E'], paleta: '#FF2E63', crema: true, picante: 0, licorOk: false
   },
   {
-    id: 'padrino', fruta: 'fresa', insumos: { pulpaFresa: 1, leche: 1 },  nombre: 'El Padrino', cat: 'cremosos', precio: 14000,
+    id: 'padrino', capas: [['Fresa', '#FF8FB1'], ['Leche condensada', '#FFF3DC'], ['Fresa intensa', '#E0245E']], lleva: ['Fresa natural', 'Leche condensada', 'Crema batida', 'Galleta triturada'], fruta: 'fresa', insumos: { pulpaFresa: 1, leche: 1 },  nombre: 'El Padrino', cat: 'cremosos', precio: 14000,
     tag: 'Una oferta que no podrás rechazar',
     desc: 'Fresa con leche condensada, crema batida y trozos de galleta.',
     colores: ['#FF8FB1', '#E0245E'], paleta: null, crema: true, picante: 0, licorOk: false
   },
   {
-    id: 'blue', fruta: 'mora', insumos: { jarabeAzul: 1 },  nombre: 'Blue Mafia', cat: 'clasicos', precio: 12000,
+    id: 'blue', capas: [['Chicle', '#8FDBFF'], ['Mora azul', '#2563EB'], ['Uva', '#7C3AED']], lleva: ['Granizado de chicle', 'Sirope de mora azul', 'Toque de uva', 'Gomitas ácidas'], fruta: 'mora', insumos: { jarabeAzul: 1 },  nombre: 'Blue Mafia', cat: 'clasicos', precio: 12000,
     tag: 'Frío como el jefe',
     desc: 'Granizado azul de chicle con gomitas ácidas por encima.',
     colores: ['#38BDF8', '#1D4ED8'], paleta: null, crema: false, picante: 0, licorOk: true
   },
   {
-    id: 'verde', fruta: 'limon', insumos: { limon: 2 },  nombre: 'Limón Sicilia', cat: 'clasicos', precio: 11000,
+    id: 'verde', capas: [['Limón', '#EEFF9E'], ['Kiwi', '#9BE23B'], ['Hierbabuena', '#3FA34D']], lleva: ['Limón natural', 'Kiwi', 'Hierbabuena', 'Escarcha de azúcar'], fruta: 'limon', insumos: { limon: 2 },  nombre: 'Limón Sicilia', cat: 'clasicos', precio: 11000,
     tag: 'Refrescante',
     desc: 'Limón con hierbabuena y escarcha de azúcar.',
     colores: ['#B6FF3B', '#3FA34D'], paleta: null, crema: false, picante: 0, licorOk: true
   },
   {
-    id: 'tamarindo', fruta: 'tamarindo', insumos: { tamarindo: 1 },  nombre: 'Tamarindo Loco', cat: 'picantes', precio: 14000,
+    id: 'tamarindo', capas: [['Mango biche', '#FFC94D'], ['Tamarindo', '#D9822B'], ['Chamoy', '#7A1E12']], lleva: ['Pulpa de tamarindo', 'Mango biche', 'Chamoy', 'Tajín', 'Banderilla enchilada'], fruta: 'tamarindo', insumos: { tamarindo: 1 },  nombre: 'Tamarindo Loco', cat: 'picantes', precio: 14000,
     tag: 'Pica rico',
     desc: 'Tamarindo con chamoy, Tajín y banderilla de dulce enchilado.',
     colores: ['#D9822B', '#7A3E12'], paleta: '#C2410C', crema: false, picante: 3, licorOk: true
   },
   {
-    id: 'cuba', fruta: 'limon', insumos: { cola: 1, ron: 1 },  nombre: 'Cuba Libre', cat: 'licor', precio: 18000,
+    id: 'cuba', capas: [['Limón', '#E9FF9A'], ['Cola', '#7A3A12'], ['Cola oscura', '#2B1408']], lleva: ['Granizado de cola', 'Zumo de limón', 'Ron (1 shot)', 'Rodaja de limón'], fruta: 'limon', insumos: { cola: 1, ron: 1 },  nombre: 'Cuba Libre', cat: 'licor', precio: 18000,
     tag: 'Solo mayores de 18',
     desc: 'Granizado de cola con limón y ron.',
     colores: ['#8B4513', '#2B1408'], paleta: null, crema: false, picante: 0, licorOk: true, conLicor: true
   },
   {
-    id: 'mojito', fruta: 'limon', insumos: { limon: 2, ron: 1 },  nombre: 'Mojito del Capo', cat: 'licor', precio: 18000,
+    id: 'mojito', capas: [['Hierbabuena', '#E3FFB0'], ['Limón', '#A3E635'], ['Hierbabuena', '#4D7C0F']], lleva: ['Limón', 'Hierbabuena fresca', 'Ron blanco (1 shot)', 'Azúcar'], fruta: 'limon', insumos: { limon: 2, ron: 1 },  nombre: 'Mojito del Capo', cat: 'licor', precio: 18000,
     tag: 'Solo mayores de 18',
     desc: 'Limón, hierbabuena y ron blanco, bien frío.',
     colores: ['#D9F99D', '#65A30D'], paleta: null, crema: false, picante: 0, licorOk: true, conLicor: true

@@ -58,9 +58,18 @@
     const limon = o.licor ? `<g transform="translate(160 92) rotate(20)"><path d="M0 0 a22 22 0 0 1 44 0z" fill="#A3E635"/><path d="M4 0 a18 18 0 0 1 36 0z" fill="#D9F99D"/><path d="M22 0 V-16 M22 0 L9 -11 M22 0 L35 -11" stroke="#A3E635" stroke-width="2"/></g>` : '';
     const s = o.escala || 1;
     const fruta = o.fruta ? frutaSVG(o.fruta) : '';
+    /* Capas de sabores con bordes ondulados */
+    const cs = (o.capas || []).filter(Boolean);
+    const alto = 288 - yFill;
+    const capasSvg = cs.length > 1 ? cs.map((c, i) => {
+      const y = yFill + alto * i / cs.length, a = i ? 7 : 4;
+      return `<path d="M-10 ${y} q 27.5 ${-a} 55 0 t 55 0 t 55 0 t 55 0 V300 H-10Z" fill="${c}">${o.animar ? `<animateTransform attributeName="transform" type="translate" values="0 0;-14 ${i ? 2 : -3};0 0" dur="${2.4 + i * .5}s" repeatCount="indefinite"/>` : ''}</path>`;
+    }).join('') : '';
     return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.c1}"/><stop offset="1" stop-color="${o.c2}"/></linearGradient>
+        <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+        <clipPath id="${id}l"><circle cx="100" cy="214" r="23"/></clipPath>
         <clipPath id="${id}c"><path d="M32 102 L168 102 L152 280 Q150 288 142 288 L58 288 Q50 288 48 280 Z"/></clipPath>
       </defs>
       <g transform="translate(100 290) scale(${s}) translate(-100 -290)">
@@ -68,9 +77,10 @@
         <rect x="114" y="${crema ? 10 : 18}" width="3" height="100" rx="2" fill="#fff" opacity=".5" transform="rotate(14 117 70)"/>
         ${paleta}
         <g clip-path="url(#${id}c)">
-          <rect x="0" y="${yFill}" width="200" height="${300 - yFill}" fill="url(#${id}g)">
+          ${capasSvg || `<rect x="0" y="${yFill}" width="200" height="${300 - yFill}" fill="url(#${id}g)">
             ${o.animar ? `<animate attributeName="y" values="${yFill};${yFill - 4};${yFill}" dur="2.4s" repeatCount="indefinite"/>` : ''}
-          </rect>
+          </rect>`}
+          ${capasSvg ? `<rect x="0" y="${yFill}" width="200" height="${300 - yFill}" fill="url(#${id}s)"/>` : ''}
           ${nivel < 1 ? `<path d="M0 ${yFill} q25 -6 50 0 t50 0 t50 0 t50 0 V${yFill + 8} H0z" fill="#fff" opacity=".25"/>` : ''}
           ${hielo}${chamoy}
           <rect x="44" y="102" width="12" height="190" fill="#fff" opacity=".16"/>
@@ -78,9 +88,8 @@
         <path d="M32 102 L168 102 L152 280 Q150 288 142 288 L58 288 Q50 288 48 280 Z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/>
         <rect x="26" y="96" width="148" height="10" rx="5" fill="rgba(255,255,255,.75)"/>
         ${tajin}
-        <g transform="translate(100 214)"><circle r="24" fill="#0B0B10" stroke="#FF2E88" stroke-width="2.5"/>
-          <text y="-1" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="13" fill="#fff">La Mafia</text>
-          <text y="11" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="5" font-weight="800" fill="#FF2E88" letter-spacing=".2">GRANIZADOS</text></g>
+        <circle cx="100" cy="214" r="26" fill="#0B0B10" stroke="#FF2E88" stroke-width="2.5"/>
+        <image href="assets/logo.png" x="77" y="191" width="46" height="46" clip-path="url(#${id}l)" preserveAspectRatio="xMidYMid slice"/>
         ${cremaSvg}${leche}${gomitas}${limon}
       </g>
       ${fruta}
@@ -109,7 +118,7 @@
       <path d="M6 16 C16 10 30 18 44 10" stroke="#B07A45" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
     return '';
   }
-  const vasoDe = (p, extra = {}) => vaso({ c1: p.colores[0], c2: p.colores[1], crema: p.crema, paleta: p.paleta, picante: p.picante, licor: !!p.conLicor, fruta: p.fruta, ...extra });
+  const vasoDe = (p, extra = {}) => vaso({ c1: p.colores[0], c2: p.colores[1], capas: (p.capas || []).map(c => c[1]), crema: p.crema, paleta: p.paleta, picante: p.picante, licor: !!p.conLicor, fruta: p.fruta, ...extra });
 
   /* ================= Efectos (hielo y estrellas) ================= */
   const fx = $('#fx'), fctx = fx.getContext('2d');
@@ -268,7 +277,7 @@
           <span class="precio-burst">${fmt(pic.precio)}</span>
           <button class="cta" data-p="${pic.id}">Lo quiero</button>
         </div>
-        <div class="hero-cup">${vasoDe(pic, { tops: ['tajin', 'chamoy'], animar: true })}</div>
+        <div class="hero-cup">${salpicon('#FF7A1A', '#FFD23F', 'chile')}${vasoDe(pic, { tops: ['tajin', 'chamoy'], animar: true })}</div>
       </div>
       <div class="hero h-dracula">
         <div>
@@ -278,7 +287,7 @@
           <span class="precio-burst">${fmt(dra.precio)}</span>
           <button class="cta" data-p="${dra.id}">¡No te lo pierdas!</button>
         </div>
-        <div class="hero-cup">${vasoDe(dra, { animar: true })}</div>
+        <div class="hero-cup">${salpicon('#FF2E63', '#B6FF3B', 'fresa')}${vasoDe(dra, { animar: true })}</div>
       </div>
       <div class="hero h-ruleta">
         <div>
@@ -291,27 +300,95 @@
       </div>`;
     $('#dots').innerHTML = [0, 1, 2].map(i => `<button aria-label="Ir a la promoción ${i + 1}" data-dot="${i}"></button>`).join('');
     iniciarCarrusel();
-    pintarFamilia(); pintarCupon();
+    pintarFamilia(); pintarCupon(); pintarEscena();
     $('#chips').innerHTML = CATEGORIAS.map(c => `<button class="chip" data-c="${c.id}" aria-pressed="${c.id === cat}">${esc(c.nombre)}</button>`).join('');
     const lista = PRODUCTOS.filter(p => cat === 'todos' || p.cat === cat);
     $('#grid').innerHTML = lista.map(p => `
       <button class="pos-card cli" data-p="${p.id}" style="--c1:${p.colores[0]};--c2:${p.colores[1]}">
         ${p.real ? '<span class="mas-vendido ig">De su Instagram</span>' : p.conLicor ? '<span class="mas-vendido mayor">+18</span>' : ''}
-        <div class="pc-img">${vasoDe(p, { tops: p.picante ? ['tajin'] : [] })}</div>
-        <div class="pc-pie"><div><b>${esc(p.nombre)}</b><small>${esc(p.tag)} ${chiles(p.picante)}</small><span>${fmt(p.precio)}</span></div><span class="pc-add">${ico.mas}</span></div>
+        <div class="pc-img"><span class="pc-sombra"></span>${vasoDe(p, { tops: p.picante ? ['tajin'] : [] })}</div>
+        <div class="pc-pie"><div><b>${esc(p.nombre)}</b>
+          ${p.capas ? `<span class="capas-mini">${p.capas.map(c => `<i style="background:${c[1]}" title="${esc(c[0])}"></i>`).join('')}<em>${esc(p.capas.map(c => c[0]).filter((x, i, a) => a.indexOf(x) === i).join(' · '))}</em></span>` : ''}
+          <small class="lleva-mini">${esc((p.lleva || []).join(', '))} ${chiles(p.picante)}</small><span>${fmt(p.precio)}</span></div><span class="pc-add">${ico.mas}</span></div>
       </button>`).join('');
     pintarCarritoBar();
     actualizarMiPedido();
   }
   $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { cat = b.dataset.c; renderMenu(); } });
   $('[data-view=menu]').addEventListener('click', e => {
-    const b = e.target.closest('[data-p]'); if (b) return abrirProducto(prodById(b.dataset.p));
+    const b = e.target.closest('[data-p]');
+    if (b) {
+      if (b.classList.contains('cli') && ultimoPuntero !== 'mouse' && !reducir) {
+        b.classList.add('girar'); vibrar(10);
+        setTimeout(() => { b.classList.remove('girar'); abrirProducto(prodById(b.dataset.p)); }, 650);
+        return;
+      }
+      return abrirProducto(prodById(b.dataset.p));
+    }
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'ruleta') abrirRuleta();
     if (a === 'familia') abrirFamilia();
     if (a === 'quitarCupon') { ponerCupon(null); toast('Premio quitado'); }
     const d = e.target.closest('[data-dot]'); if (d) irSlide(+d.dataset.dot, true);
   });
+
+  /* ---------- Efecto 3D de las tarjetas ---------- */
+  let ultimoPuntero = 'mouse';
+  addEventListener('pointerdown', e => ultimoPuntero = e.pointerType, { passive: true, capture: true });
+  const gridEl = $('#grid');
+  gridEl.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || reducir) return;
+    const c = e.target.closest('.pos-card.cli'); if (!c) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    c.style.setProperty('--rx', (-y * 16).toFixed(1) + 'deg');
+    c.style.setProperty('--ry', (x * 18).toFixed(1) + 'deg');
+    c.style.setProperty('--gx', (x * 100 + 50).toFixed(0) + '%');
+    c.style.setProperty('--gy', (y * 100 + 50).toFixed(0) + '%');
+  });
+  gridEl.addEventListener('pointerout', e => {
+    const c = e.target.closest('.pos-card.cli');
+    if (c && !c.contains(e.relatedTarget)) ['--rx', '--ry', '--gx', '--gy'].forEach(v => c.style.removeProperty(v));
+  });
+
+  /* ---------- Salpicadura detrás del vaso del destacado ---------- */
+  function salpicon(c1, c2, deco) {
+    const gotas = Array.from({ length: 9 }, (_, i) => {
+      const a = i / 9 * Math.PI * 2, r = 118 + (i % 3) * 14;
+      return `<circle cx="${160 + Math.cos(a) * r}" cy="${160 + Math.sin(a) * r * .8}" r="${4 + (i % 3) * 3}" fill="${i % 2 ? c1 : c2}" style="--d:${i * .25}s"/>`;
+    }).join('');
+    const dec = deco === 'chile'
+      ? `<g class="deco d1" transform="translate(26 210) rotate(-30)"><path d="M0 0 C10 -6 40 -4 70 18 C80 26 70 34 60 28 C40 16 20 10 4 10Z" fill="#E11D2E"/><path d="M0 0 C-6 -4 -10 -12 -6 -18" stroke="#3FA34D" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+         <g class="deco d2" transform="translate(250 228) rotate(20)"><path d="M0 0 C10 -6 36 -4 60 16 C68 24 60 30 52 24 C36 14 18 10 4 10Z" fill="#FF3B30"/><path d="M0 0 C-6 -4 -9 -11 -5 -16" stroke="#3FA34D" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+         <g class="deco d3"><rect x="232" y="64" width="22" height="22" rx="5" fill="#FFB31A" transform="rotate(18 243 75)"/><rect x="60" y="78" width="18" height="18" rx="4" fill="#FFC94D" transform="rotate(-14 69 87)"/></g>`
+      : `<g class="deco d1" transform="translate(40 220)"><path d="M22 50 C6 40 -4 22 4 10 C10 2 34 2 40 10 C48 22 38 40 22 50Z" fill="#E0244A"/><path d="M8 8 L14 0 L20 6 L22 -4 L26 6 L32 0 L36 8 Q22 14 8 8Z" fill="#3FA34D"/></g>
+         <g class="deco d2" transform="translate(238 70) scale(.8)"><path d="M22 50 C6 40 -4 22 4 10 C10 2 34 2 40 10 C48 22 38 40 22 50Z" fill="#FF3B5C"/><path d="M8 8 L14 0 L20 6 L22 -4 L26 6 L32 0 L36 8 Q22 14 8 8Z" fill="#3FA34D"/></g>`;
+    return `<svg class="salpicon" viewBox="0 0 320 320" aria-hidden="true">
+      <defs><radialGradient id="sp${c1.slice(1)}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${c2}" stop-opacity=".9"/><stop offset=".6" stop-color="${c1}" stop-opacity=".75"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient></defs>
+      <path class="blob" d="M160 40 C210 30 250 70 262 110 C290 120 300 170 270 196 C280 240 236 280 190 266 C160 296 110 288 92 256 C50 262 26 220 44 186 C14 160 26 110 66 104 C70 64 116 34 160 40Z" fill="url(#sp${c1.slice(1)})"/>
+      <g class="gotas">${gotas}</g>${dec}</svg>`;
+  }
+
+  /* ---------- Escena de fondo: vasos gigantes, hielo, fruta y hojas ---------- */
+  function hieloSVG() {
+    return `<svg viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6F7FF" stop-opacity=".9"/><stop offset="1" stop-color="#7FC8FF" stop-opacity=".35"/></linearGradient></defs>
+      <rect x="6" y="6" width="48" height="48" rx="12" fill="url(#hg)" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+      <path d="M14 18 Q16 12 24 12" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".9"/><rect x="34" y="34" width="10" height="10" rx="3" fill="#fff" opacity=".35"/></svg>`;
+  }
+  const hojaSVG = () => `<svg viewBox="0 0 200 120" aria-hidden="true"><path d="M4 110 C60 60 120 30 196 14" stroke="#1F7A3A" stroke-width="4" fill="none"/>
+    ${Array.from({ length: 9 }, (_, i) => { const x = 20 + i * 20, y = 98 - i * 9.5; return `<path d="M${x} ${y} q ${10 + i} ${-34 + i * 1.5} ${26 + i} ${-38 + i * 2} q -6 ${18} -26 ${38 - i * 2}Z" fill="${i % 2 ? '#2E9D4F' : '#3FB760'}"/><path d="M${x} ${y} q 8 ${26 - i} ${24 + i} ${30 - i}" fill="${i % 2 ? '#24803F' : '#2E9D4F'}"/>`; }).join('')}</svg>`;
+  function pintarEscena() {
+    const el = $('#escena'); if (!el || el.dataset.ok) return;
+    el.dataset.ok = 1;
+    const izq = prodById('dracula'), der = prodById('blue');
+    el.innerHTML = `
+      <div class="lado izq"><div class="gigante">${vasoDe(izq, { fruta: false, animar: true })}</div></div>
+      <div class="lado der"><div class="gigante">${vasoDe(der, { fruta: false, animar: true })}</div></div>
+      <div class="hoja h1">${hojaSVG()}</div><div class="hoja h2">${hojaSVG()}</div>
+      ${[1, 2, 3, 4, 5, 6].map(i => `<div class="hielo-f f${i}">${hieloSVG()}</div>`).join('')}
+      <div class="fruta-f fr1"><svg viewBox="140 240 70 70">${frutaSVG('fresa')}</svg></div>
+      <div class="fruta-f fr2"><svg viewBox="140 240 70 70">${frutaSVG('limon')}</svg></div>
+      ${Array.from({ length: 14 }, (_, i) => `<i class="gota-f" style="--x:${(i * 53) % 100}%;--d:${(i * .7) % 6}s;--c:${['#FF2E88', '#38BDF8', '#FFD23F', '#B6FF3B'][i % 4]}"></i>`).join('')}`;
+  }
 
   /* Carrusel del destacado */
   let slideT = null, slideTocado = false;
@@ -439,6 +516,10 @@
       <div class="sh-head"><h2>${esc(p.nombre)}</h2><button class="x" data-a="cerrar" aria-label="Cerrar">${ico.x}</button></div>
       <div class="prev" style="--glow:${p.colores[0]}"><span class="anillo"></span><div id="prevCup" style="height:92%;display:grid;place-items:center">${preview()}</div></div>
       <p class="desc">${esc(p.desc)}</p>
+      ${p.capas ? `<p class="lbl">Capas de sabor</p>
+      <div class="capas">${p.capas.map((c, i) => `<div class="capa" style="--cc:${c[1]};--d:${i * 90}ms"><i></i><span>${esc(c[0])}</span></div>`).join('')}</div>` : ''}
+      ${p.lleva ? `<p class="lbl">Lo que lleva</p>
+      <ul class="lleva">${p.lleva.map(x => `<li>${ico.check}${esc(x)}</li>`).join('')}</ul>` : ''}
 
       <p class="lbl">Tamaño <em id="tamTxt"></em></p>
       <div class="tams">${TAMANOS.map(t => `
@@ -469,7 +550,7 @@
 
     const refrescar = (cupAnim = true) => {
       $('#prevCup').innerHTML = preview();
-      if (cupAnim && !reducir) $('#prevCup svg').animate([{ transform: 'scale(.94) rotate(-3deg)' }, { transform: 'scale(1)' }], { duration: 350, easing: 'cubic-bezier(.2,.9,.3,1.4)' });
+      if (cupAnim && !reducir) $('#prevCup svg').animate([{ transform: 'perspective(600px) rotateY(0deg) scale(.92)' }, { transform: 'perspective(600px) rotateY(360deg) scale(1)' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
       $('#addP').textContent = fmt(precio());
       $('#qn').textContent = st.cant;
       $('#tamTxt').textContent = TAMANOS.find(t => t.id === st.tam).nombre;

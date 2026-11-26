@@ -682,3 +682,103 @@ body.modo-panel .humo i{opacity:.18}
   .slides>.hero{flex-basis:100%}
 }
 .top{background:rgba(14,14,22,.86)}
+
+/* =====================================================================
+   v4 · Vasos por capas, 3D y escena de fondo del cliente
+   ===================================================================== */
+/* Escena */
+.escena{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+body.modo-panel .escena{display:none}
+.lado{position:absolute;bottom:-6vh;width:min(34vw,520px);height:92vh;display:flex;align-items:flex-end}
+.lado.izq{left:-9vw;transform:rotate(-12deg)}
+.lado.der{right:-9vw;transform:rotate(12deg)}
+.gigante{width:100%;animation:flotarG 7s ease-in-out infinite}
+.lado.der .gigante{animation-delay:-3.5s}
+.gigante svg{width:100%;height:auto;filter:drop-shadow(0 30px 60px rgba(0,0,0,.55)) saturate(1.15)}
+@keyframes flotarG{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-22px) rotate(2deg)}}
+.lado.izq::before,.lado.der::before{content:"";position:absolute;inset:20% 0 0;border-radius:50%;filter:blur(60px);opacity:.55;z-index:-1}
+.lado.izq::before{background:radial-gradient(circle,#FF2E88,transparent 65%)}
+.lado.der::before{background:radial-gradient(circle,#38BDF8,transparent 65%)}
+.hoja{position:absolute;width:min(30vw,380px);opacity:.9;transform-origin:0 100%;animation:mecer 6s ease-in-out infinite}
+.hoja svg{width:100%;height:auto}
+.hoja.h1{top:-2vh;left:-4vw;transform:rotate(18deg) scaleY(-1)}
+.hoja.h2{top:-2vh;right:-4vw;transform:rotate(-18deg) scale(-1,-1);transform-origin:100% 100%;animation-delay:-3s}
+@keyframes mecer{0%,100%{rotate:0deg}50%{rotate:4deg}}
+.hielo-f{position:absolute;width:64px;opacity:.9;animation:hieloF 9s ease-in-out infinite;filter:drop-shadow(0 8px 18px rgba(56,189,248,.45))}
+.hielo-f svg{width:100%;height:auto}
+.hielo-f.f1{left:9vw;top:22vh;width:70px}
+.hielo-f.f2{left:16vw;top:72vh;width:54px;animation-delay:-2s}
+.hielo-f.f3{right:10vw;top:16vh;width:62px;animation-delay:-4s}
+.hielo-f.f4{right:17vw;top:64vh;width:76px;animation-delay:-6s}
+.hielo-f.f5{left:4vw;top:48vh;width:44px;animation-delay:-1s}
+.hielo-f.f6{right:4vw;top:42vh;width:48px;animation-delay:-5s}
+@keyframes hieloF{0%,100%{transform:translateY(0) rotate(0deg)}33%{transform:translateY(-26px) rotate(22deg)}66%{transform:translateY(10px) rotate(-14deg)}}
+.fruta-f{position:absolute;width:110px;animation:hieloF 11s ease-in-out infinite}
+.fruta-f svg{width:100%;height:auto;filter:drop-shadow(0 10px 20px rgba(0,0,0,.45))}
+.fruta-f.fr1{left:2vw;bottom:4vh;width:130px}
+.fruta-f.fr2{right:2vw;bottom:6vh;width:140px;animation-delay:-5s}
+.gota-f{position:absolute;bottom:-20px;left:var(--x);width:10px;height:10px;border-radius:50%;background:var(--c);opacity:0;box-shadow:0 0 12px var(--c);animation:subirGota 7s var(--d) ease-in infinite}
+@keyframes subirGota{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.8}100%{transform:translateY(-105vh) scale(1.2);opacity:0}}
+/* El contenido del cliente va sobre la escena con un panel central oscuro */
+.view[data-view=menu],.view[data-view=pedido]{position:relative;z-index:2}
+@media (min-width:1100px){
+  .view[data-view=menu]{max-width:1160px}
+  .view[data-view=menu]::before{content:"";position:absolute;inset:0 0 -40px;z-index:-1;border-radius:0 0 34px 34px;
+    background:linear-gradient(180deg,rgba(11,11,16,.35),rgba(11,11,16,.6));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+}
+@media (max-width:1099px){
+  .lado{width:46vw;opacity:.35}
+  .lado.izq{left:-24vw}.lado.der{right:-24vw}
+  .hoja{width:46vw;opacity:.55}
+  .hielo-f{opacity:.55}.fruta-f{opacity:.5;width:80px!important}
+}
+
+/* Salpicadura del destacado */
+.hero-cup{position:relative}
+.salpicon{position:absolute;inset:-8% -14%;width:128%;height:116%;z-index:0}
+.hero-cup>svg:not(.salpicon){position:relative;z-index:1}
+.salpicon .blob{transform-origin:160px 160px;animation:latir2 4s ease-in-out infinite}
+@keyframes latir2{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.07) rotate(4deg)}}
+.salpicon .gotas circle{animation:gotear 3s var(--d) ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes gotear{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(0,-10px) scale(1.25)}}
+.salpicon .deco{animation:flotarDeco 5s ease-in-out infinite;transform-box:fill-box}
+.salpicon .d2{animation-delay:-2.5s}.salpicon .d3{animation-delay:-1.2s}
+@keyframes flotarDeco{0%,100%{translate:0 0}50%{translate:0 -10px}}
+
+/* Tarjetas del cliente con 3D */
+.grid{perspective:1100px}
+.pos-card.cli{aspect-ratio:auto;min-height:330px;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,box-shadow .3s}
+.pos-card.cli::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.22),transparent 55%)}
+.pos-card.cli:hover{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px);box-shadow:0 24px 50px color-mix(in srgb,var(--c1) 40%,transparent),0 0 0 1px color-mix(in srgb,var(--c1) 50%,transparent)}
+.pos-card.cli:hover::after{opacity:1}
+.pos-card.cli .pc-img{transform-style:preserve-3d;position:relative;min-height:190px}
+.pos-card.cli .pc-img svg{position:relative;height:190px;transition:transform 1s cubic-bezier(.2,.8,.2,1),filter .4s;transform:translateZ(0)}
+.pos-card.cli:hover .pc-img svg,.pos-card.cli.girar .pc-img svg{transform:translateZ(70px) translateY(-16px) scale(1.14) rotateY(360deg);filter:drop-shadow(0 26px 22px rgba(0,0,0,.55))}
+.pc-sombra{position:absolute;left:50%;bottom:6px;width:46%;height:14px;margin-left:-23%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%);transition:transform .8s,opacity .8s}
+.pos-card.cli:hover .pc-sombra,.pos-card.cli.girar .pc-sombra{transform:scale(.7);opacity:.6}
+.pos-card.cli .pc-pie{align-items:flex-end;padding:10px 12px 12px;transform:translateZ(30px)}
+.capas-mini{display:flex;align-items:center;gap:3px;margin:4px 0 2px}
+.capas-mini i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);margin-right:-6px}
+.capas-mini em{font-style:normal;font-size:11px;font-weight:700;margin-left:10px;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pos-card.cli .lleva-mini{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35;color:rgba(255,255,255,.68);margin:2px 0 6px}
+/* Personalizador: capas y lo que lleva */
+.capas{display:flex;gap:6px}
+.capa{flex:1;border-radius:14px;padding:10px 8px;background:color-mix(in srgb,var(--cc) 22%,var(--card));border:1.5px solid color-mix(in srgb,var(--cc) 55%,transparent);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px;font-weight:700;animation:llega .45s var(--d) both}
+.capa i{width:26px;height:26px;border-radius:50%;background:var(--cc);box-shadow:0 0 14px var(--cc),inset 0 -4px 0 rgba(0,0,0,.18)}
+.lleva{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lleva li{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:9px 10px;font-size:14px}
+.lleva svg{width:16px;height:16px;color:var(--verde);flex:none}
+.prev{perspective:700px}
+@media (max-width:560px){.pos-card.cli{min-height:300px}.pos-card.cli .pc-img svg{height:160px}.pos-card.cli .pc-img{min-height:160px}.lleva{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.pos-card.cli:hover .pc-img svg{transform:none}}
+/* Ajustes v4 */
+.pos-card.cli .pc-pie small.lleva-mini{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lado{width:min(24vw,380px);height:auto;bottom:3vh}
+.lado.izq{left:-3vw;transform:rotate(-10deg)}
+.lado.der{right:-3vw;transform:rotate(10deg)}
+.hoja{width:min(22vw,300px)}
+.hoja.h1{top:-40px;left:-50px;transform:rotate(28deg);transform-origin:0 0}
+.hoja.h2{top:-40px;right:-50px;left:auto;transform:scaleX(-1) rotate(28deg);transform-origin:100% 0}
+@keyframes mecer{0%,100%{rotate:0deg}50%{rotate:3deg}}
+@media (max-width:1099px){.lado{width:40vw}.lado.izq{left:-20vw}.lado.der{right:-20vw}.hoja{width:40vw}}

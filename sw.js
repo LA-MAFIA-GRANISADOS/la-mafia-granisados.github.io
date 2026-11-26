@@ -1,6 +1,6 @@
 /* Guarda la app para que abra rápido y funcione con mala señal.
    Si cambias archivos, sube el número de VERSION. */
-const VERSION = 'la-mafia-v4';
+const VERSION = 'la-mafia-v5';
 const ARCHIVOS = ['./', './index.html', './css/styles.css', './js/qrcode.js', './js/data.js', './js/fondo.js', './js/app.js',
   './manifest.webmanifest', './assets/logo.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
