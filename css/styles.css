@@ -782,3 +782,20 @@ body.modo-panel .escena{display:none}
 .hoja.h2{top:-40px;right:-50px;left:auto;transform:scaleX(-1) rotate(28deg);transform-origin:100% 0}
 @keyframes mecer{0%,100%{rotate:0deg}50%{rotate:3deg}}
 @media (max-width:1099px){.lado{width:40vw}.lado.izq{left:-20vw}.lado.der{right:-20vw}.hoja{width:40vw}}
+
+/* ===== v5 · Vaso redondo: giro de cilindro ===== */
+.vaso3d .logo-g,.vaso3d .brillo{transform-box:fill-box;transform-origin:center}
+.pos-card.cli:hover .pc-img svg,.pos-card.cli.girar .pc-img svg{transform:translateZ(70px) translateY(-16px) scale(1.14);animation:bambolear 1.6s ease-in-out infinite}
+@keyframes bambolear{0%,100%{rotate:0deg}25%{rotate:-4deg}75%{rotate:4deg}}
+.pos-card.cli:hover .vaso3d .logo-g,.pos-card.cli.girar .vaso3d .logo-g,.vaso3d.spin .logo-g{animation:girarLogo 1.4s cubic-bezier(.45,.05,.55,.95) infinite}
+.vaso3d.spin .logo-g{animation-iteration-count:1}
+@keyframes girarLogo{
+  0%{transform:translateX(0) scaleX(1);opacity:1}
+  42%{transform:translateX(56px) scaleX(.18);opacity:1}
+  47%{transform:translateX(62px) scaleX(.05);opacity:0}
+  53%{transform:translateX(-62px) scaleX(.05);opacity:0}
+  58%{transform:translateX(-56px) scaleX(.18);opacity:1}
+  100%{transform:translateX(0) scaleX(1);opacity:1}}
+.pos-card.cli:hover .vaso3d .brillo,.pos-card.cli.girar .vaso3d .brillo{animation:brilloG 1.4s ease-in-out infinite}
+@keyframes brilloG{0%,100%{transform:translateX(0);opacity:.32}50%{transform:translateX(14px);opacity:.5}}
+@media (prefers-reduced-motion:reduce){.vaso3d *{animation:none!important}}

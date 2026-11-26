@@ -34,62 +34,89 @@
     const t = new Set(o.tops || []);
     const nivel = o.nivel ?? 1;
     const crema = o.crema || t.has('crema');
-    const yFill = 280 - 172 * nivel;
     const pic = o.picante || 0;
     const rimCol = ['#FFFFFF', '#FF9F43', '#FF5E3A', '#E11D2E'][pic];
-    const hielo = [[66, 140], [96, 160], [128, 146], [80, 196], [118, 206], [98, 236], [70, 250], [130, 252], [108, 182]]
-      .filter(([, y]) => y > yFill + 6)
-      .map(([x, y], i) => `<rect x="${x}" y="${y}" width="${10 + (i % 3) * 3}" height="${8 + (i % 2) * 3}" rx="3" fill="#fff" opacity=".28" transform="rotate(${(i * 23) % 40 - 20} ${x} ${y})"/>`).join('');
-    const chamoy = (t.has('chamoy') || pic >= 2) ? `<path d="M46 104 q4 26 0 40 q-3 8 3 6 q5-2 2-12 q-3-18 1-34 M150 104 q-4 30 0 52 q3 8-3 6 q-5-2-2-12 q3-24-1-46 M96 104 q2 14 0 22 q-2 6 3 5 q4-1 1-8 q-2-8 0-19" fill="#B3122B" opacity=".9"/>` : '';
-    const leche = t.has('leche') ? `<path d="M56 ${crema ? 74 : 100} q14 -10 24 0 t24 0 t24 0 t22 0" fill="none" stroke="#FFF6DD" stroke-width="5" stroke-linecap="round" opacity=".95"/>` : '';
+    const an = !!o.animar;
+    const s = o.escala || 1;
+    /* Geometría del vaso redondo: boca (y=102) más ancha que la base (y=282) */
+    const W = y => 70 - 20 * (y - 102) / 180, RY = y => 13 - 4 * (y - 102) / 180;
+    const lleno = nivel >= 1;
+    const yTop = lleno ? 110 : 282 - 172 * nivel;
+    const cols = (o.capas && o.capas.length ? o.capas : [o.c1, o.c2]).filter(Boolean);
+    const top = cols[0];
+    /* Bandas de sabor con bordes curvos (se ven redondas) y oleaje */
+    const alto = 282 - yTop;
+    const bandas = cols.map((c, i) => {
+      const y = yTop + alto * i / cols.length, w = W(y) + 2, r = RY(y), x1 = 100 - w, x2 = 100 + w;
+      const d = k => `M${x1} ${y + k} A${w} ${r} 0 0 0 ${x2} ${y - k} L${x2} 300 L${x1} 300Z`;
+      return `<path d="${d(0)}" fill="${c}">${an && i ? `<animate attributeName="d" values="${d(0)};${d(4)};${d(0)};${d(-4)};${d(0)}" dur="${3 + i * .6}s" repeatCount="indefinite"/>` : ''}</path>`;
+    }).join('');
+    const hielo = [[70, 150], [118, 168], [86, 200], [126, 222], [74, 246], [110, 258]]
+      .filter(([, y]) => y > yTop + 12)
+      .map(([x, y], i) => `<rect x="${x}" y="${y}" width="${11 + (i % 3) * 3}" height="${9 + (i % 2) * 3}" rx="3" fill="#fff" opacity=".22" transform="rotate(${(i * 29) % 50 - 25} ${x} ${y})"/>`).join('');
+    const burbujas = an ? [62, 84, 104, 122, 138].map((x, i) => `<circle cx="${x}" cy="276" r="${2 + (i % 3)}" fill="#fff" opacity="0">
+        <animate attributeName="cy" values="276;${yTop + 14}" dur="${2.6 + i * .5}s" begin="${i * .7}s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;.55;.55;0" dur="${2.6 + i * .5}s" begin="${i * .7}s" repeatCount="indefinite"/></circle>`).join('') : '';
+    /* Superficie del líquido (elipse) que se mece */
+    const wT = W(yTop), rT = RY(yTop);
+    const superficie = `<g>${an ? `<animateTransform attributeName="transform" type="rotate" values="0 100 ${yTop};2.5 100 ${yTop};0 100 ${yTop};-2.5 100 ${yTop};0 100 ${yTop}" dur="3.2s" repeatCount="indefinite"/>` : ''}
+      <ellipse cx="100" cy="${yTop}" rx="${wT}" ry="${rT}" fill="${top}"/><ellipse cx="100" cy="${yTop}" rx="${wT}" ry="${rT}" fill="#fff" opacity=".28"/>
+      <ellipse cx="88" cy="${yTop - 2}" rx="${wT * .45}" ry="${rT * .35}" fill="#fff" opacity=".35"/></g>`;
+    /* Domo de hielo raspado (lo que hace que parezca granizado) */
+    const domo = lleno && !crema ? `<g class="domo">${an ? `<animateTransform attributeName="transform" type="scale" values="1 1;1.02 .97;1 1" dur="2.8s" additive="sum" repeatCount="indefinite"/>` : ''}
+      <path d="M${100 - wT} ${yTop} C${100 - wT} ${yTop - 22} ${72} ${yTop - 40} 100 ${yTop - 40} C${128} ${yTop - 40} ${100 + wT} ${yTop - 22} ${100 + wT} ${yTop} A${wT} ${rT} 0 0 1 ${100 - wT} ${yTop}Z" fill="${top}"/>
+      <path d="M${100 - wT} ${yTop} C${100 - wT} ${yTop - 22} ${72} ${yTop - 40} 100 ${yTop - 40} C${128} ${yTop - 40} ${100 + wT} ${yTop - 22} ${100 + wT} ${yTop} A${wT} ${rT} 0 0 1 ${100 - wT} ${yTop}Z" fill="url(#${id}d)"/>
+      ${[[78, -22], [96, -32], [116, -26], [132, -14], [66, -10], [104, -16], [88, -12], [122, -6], [74, -2], [140, -2]].map(([x, dy], i) => `<ellipse cx="${x}" cy="${yTop + dy}" rx="${3 + i % 3}" ry="${2 + i % 2}" fill="#fff" opacity="${.35 + (i % 3) * .15}"/>`).join('')}</g>` : '';
+    const chamoy = (t.has('chamoy') || pic >= 2) ? `<path d="M42 110 q4 26 0 40 q-3 8 3 6 q5-2 2-12 q-3-18 1-34 M156 110 q-4 30 0 52 q3 8-3 6 q-5-2-2-12 q3-24-1-46 M98 114 q2 14 0 22 q-2 6 3 5 q4-1 1-8 q-2-8 0-19" fill="#B3122B" opacity=".85"/>` : '';
+    const yD = lleno && !crema ? yTop - 36 : yTop - 6;
+    const leche = t.has('leche') ? `<path d="M64 ${crema ? 74 : yD + 10} q12 -10 22 0 t22 0 t22 0 t20 0" fill="none" stroke="#FFF6DD" stroke-width="5" stroke-linecap="round" opacity=".95"/>` : '';
     const cremaSvg = crema ? `
-      <g><ellipse cx="100" cy="96" rx="70" ry="14" fill="#FFF7F0"/>
+      <g><ellipse cx="100" cy="98" rx="66" ry="14" fill="#FFF7F0"/>
       <circle cx="62" cy="86" r="18" fill="#FFFDF9"/><circle cx="92" cy="74" r="24" fill="#FFFFFF"/><circle cx="126" cy="80" r="21" fill="#FFF9F2"/><circle cx="150" cy="92" r="14" fill="#FFF7F0"/>
       <path d="M100 50 q10 6 2 14 q-10 6 -2 12" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
-      <circle cx="84" cy="66" r="6" fill="#fff" opacity=".9"/></g>` : '';
+      <circle cx="84" cy="66" r="6" fill="#fff" opacity=".9"/><ellipse cx="110" cy="92" rx="40" ry="8" fill="#E8DDD5" opacity=".5"/></g>` : '';
     const paleta = (o.paleta || t.has('paleta')) ? `
-      <g transform="rotate(-18 64 70)"><rect x="50" y="${crema ? 6 : 22}" width="30" height="70" rx="14" fill="${o.paleta || '#FFD23F'}"/>
-      <rect x="54" y="${crema ? 12 : 28}" width="6" height="50" rx="3" fill="#fff" opacity=".35"/>
-      <rect x="61" y="${crema ? 74 : 90}" width="8" height="30" rx="3" fill="#E8C99B"/></g>` : '';
+      <g transform="rotate(-18 64 70)"><rect x="50" y="${crema ? 6 : 14}" width="30" height="70" rx="14" fill="${o.paleta || '#FFD23F'}"/>
+      <rect x="54" y="${crema ? 12 : 20}" width="6" height="50" rx="3" fill="#fff" opacity=".35"/>
+      <rect x="61" y="${crema ? 74 : 82}" width="8" height="30" rx="3" fill="#E8C99B"/></g>` : '';
     const gomitas = t.has('gomitas') ? ['#FF2E88', '#B6FF3B', '#FFD23F', '#38BDF8', '#FF7A1A'].map((c, i) =>
-      `<g transform="translate(${62 + i * 18} ${(crema ? 62 : 88) + (i % 2) * 6}) rotate(${i * 25 - 30})"><rect x="-6" y="-8" width="12" height="16" rx="6" fill="${c}"/><circle cx="-4" cy="-8" r="3" fill="${c}"/><circle cx="4" cy="-8" r="3" fill="${c}"/></g>`).join('') : '';
-    const tajin = (t.has('tajin') || pic >= 1) ? Array.from({ length: 22 }, (_, i) =>
-      `<circle cx="${32 + i * 6.4}" cy="${100 + (i % 3) - 1}" r="${1.6 + (i % 2)}" fill="${rimCol}"/>`).join('') : '';
-    const limon = o.licor ? `<g transform="translate(160 92) rotate(20)"><path d="M0 0 a22 22 0 0 1 44 0z" fill="#A3E635"/><path d="M4 0 a18 18 0 0 1 36 0z" fill="#D9F99D"/><path d="M22 0 V-16 M22 0 L9 -11 M22 0 L35 -11" stroke="#A3E635" stroke-width="2"/></g>` : '';
-    const s = o.escala || 1;
-    const fruta = o.fruta ? frutaSVG(o.fruta) : '';
-    /* Capas de sabores con bordes ondulados */
-    const cs = (o.capas || []).filter(Boolean);
-    const alto = 288 - yFill;
-    const capasSvg = cs.length > 1 ? cs.map((c, i) => {
-      const y = yFill + alto * i / cs.length, a = i ? 7 : 4;
-      return `<path d="M-10 ${y} q 27.5 ${-a} 55 0 t 55 0 t 55 0 t 55 0 V300 H-10Z" fill="${c}">${o.animar ? `<animateTransform attributeName="transform" type="translate" values="0 0;-14 ${i ? 2 : -3};0 0" dur="${2.4 + i * .5}s" repeatCount="indefinite"/>` : ''}</path>`;
+      `<g transform="translate(${64 + i * 18} ${(crema ? 62 : yD) + (i % 2) * 6}) rotate(${i * 25 - 30})"><rect x="-6" y="-8" width="12" height="16" rx="6" fill="${c}"/><circle cx="-4" cy="-8" r="3" fill="${c}"/><circle cx="4" cy="-8" r="3" fill="${c}"/></g>`).join('') : '';
+    const tajin = (t.has('tajin') || pic >= 1) ? Array.from({ length: 24 }, (_, i) => {
+      const a = Math.PI * (i + .5) / 24; return `<circle cx="${(100 + 70 * Math.cos(a)).toFixed(1)}" cy="${(103 + 13 * Math.sin(a) + (i % 3) - 1).toFixed(1)}" r="${1.7 + (i % 2)}" fill="${rimCol}"/>`;
     }).join('') : '';
-    return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    const limon = o.licor ? `<g transform="translate(158 90) rotate(20)"><path d="M0 0 a22 22 0 0 1 44 0z" fill="#A3E635"/><path d="M4 0 a18 18 0 0 1 36 0z" fill="#D9F99D"/><path d="M22 0 V-16 M22 0 L9 -11 M22 0 L35 -11" stroke="#A3E635" stroke-width="2"/></g>` : '';
+    const fruta = o.fruta ? frutaSVG(o.fruta) : '';
+    const cuerpo = 'M30 102 A70 13 0 0 1 170 102 L150 282 A50 9 0 0 1 50 282 Z';
+    return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" class="vaso3d" aria-hidden="true">
       <defs>
-        <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.c1}"/><stop offset="1" stop-color="${o.c2}"/></linearGradient>
-        <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
-        <clipPath id="${id}l"><circle cx="100" cy="214" r="23"/></clipPath>
-        <clipPath id="${id}c"><path d="M32 102 L168 102 L152 280 Q150 288 142 288 L58 288 Q50 288 48 280 Z"/></clipPath>
+        <clipPath id="${id}c"><path d="${cuerpo}"/></clipPath>
+        <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".16" stop-color="#fff" stop-opacity=".16"/><stop offset=".3" stop-color="#fff" stop-opacity=".06"/>
+          <stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+        <radialGradient id="${id}d" cx=".38" cy=".25" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
+        <clipPath id="${id}l"><circle cx="100" cy="212" r="22"/></clipPath>
       </defs>
       <g transform="translate(100 290) scale(${s}) translate(-100 -290)">
-        <rect x="112" y="${crema ? 6 : 14}" width="10" height="120" rx="5" fill="#FF2E88" transform="rotate(14 117 70)"/>
-        <rect x="114" y="${crema ? 10 : 18}" width="3" height="100" rx="2" fill="#fff" opacity=".5" transform="rotate(14 117 70)"/>
+        <ellipse cx="100" cy="288" rx="58" ry="9" fill="#000" opacity=".35"/>
+        <path d="M30 102 A70 13 0 0 1 170 102" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3"/>
+        <rect x="114" y="${crema ? 6 : 18}" width="10" height="${lleno && !crema ? 96 : 118}" rx="5" fill="#FF2E88" transform="rotate(14 119 70)"/>
+        <rect x="116" y="${crema ? 10 : 22}" width="3" height="${lleno && !crema ? 80 : 100}" rx="2" fill="#fff" opacity=".5" transform="rotate(14 119 70)"/>
         ${paleta}
         <g clip-path="url(#${id}c)">
-          ${capasSvg || `<rect x="0" y="${yFill}" width="200" height="${300 - yFill}" fill="url(#${id}g)">
-            ${o.animar ? `<animate attributeName="y" values="${yFill};${yFill - 4};${yFill}" dur="2.4s" repeatCount="indefinite"/>` : ''}
-          </rect>`}
-          ${capasSvg ? `<rect x="0" y="${yFill}" width="200" height="${300 - yFill}" fill="url(#${id}s)"/>` : ''}
-          ${nivel < 1 ? `<path d="M0 ${yFill} q25 -6 50 0 t50 0 t50 0 t50 0 V${yFill + 8} H0z" fill="#fff" opacity=".25"/>` : ''}
-          ${hielo}${chamoy}
-          <rect x="44" y="102" width="12" height="190" fill="#fff" opacity=".16"/>
+          <path d="${cuerpo}" fill="rgba(255,255,255,.06)"/>
+          ${bandas}${hielo}${burbujas}${chamoy}
+          ${superficie}
+          <g class="logo-g"><circle cx="100" cy="212" r="25" fill="#0B0B10" stroke="#FF2E88" stroke-width="2.5"/>
+            <image href="assets/logo.png" x="78" y="190" width="44" height="44" clip-path="url(#${id}l)" preserveAspectRatio="xMidYMid slice"/></g>
+          <rect x="0" y="80" width="200" height="220" fill="url(#${id}s)"/>
+          <path class="brillo" d="M50 118 Q46 200 62 272" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".32"/>
+          <path d="M152 124 Q150 190 140 262" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".25"/>
         </g>
-        <path d="M32 102 L168 102 L152 280 Q150 288 142 288 L58 288 Q50 288 48 280 Z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/>
-        <rect x="26" y="96" width="148" height="10" rx="5" fill="rgba(255,255,255,.75)"/>
+        <path d="M30 102 L50 282 M170 102 L150 282" stroke="rgba(255,255,255,.4)" stroke-width="2.5"/>
+        <path d="M50 282 A50 9 0 0 0 150 282" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.5"/>
+        ${domo}
+        <path d="M170 102 A70 13 0 0 1 30 102" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="4"/>
         ${tajin}
-        <circle cx="100" cy="214" r="26" fill="#0B0B10" stroke="#FF2E88" stroke-width="2.5"/>
-        <image href="assets/logo.png" x="77" y="191" width="46" height="46" clip-path="url(#${id}l)" preserveAspectRatio="xMidYMid slice"/>
         ${cremaSvg}${leche}${gomitas}${limon}
       </g>
       ${fruta}
@@ -306,7 +333,7 @@
     $('#grid').innerHTML = lista.map(p => `
       <button class="pos-card cli" data-p="${p.id}" style="--c1:${p.colores[0]};--c2:${p.colores[1]}">
         ${p.real ? '<span class="mas-vendido ig">De su Instagram</span>' : p.conLicor ? '<span class="mas-vendido mayor">+18</span>' : ''}
-        <div class="pc-img"><span class="pc-sombra"></span>${vasoDe(p, { tops: p.picante ? ['tajin'] : [] })}</div>
+        <div class="pc-img"><span class="pc-sombra"></span>${vasoDe(p, { tops: p.picante ? ['tajin'] : [], animar: true })}</div>
         <div class="pc-pie"><div><b>${esc(p.nombre)}</b>
           ${p.capas ? `<span class="capas-mini">${p.capas.map(c => `<i style="background:${c[1]}" title="${esc(c[0])}"></i>`).join('')}<em>${esc(p.capas.map(c => c[0]).filter((x, i, a) => a.indexOf(x) === i).join(' · '))}</em></span>` : ''}
           <small class="lleva-mini">${esc((p.lleva || []).join(', '))} ${chiles(p.picante)}</small><span>${fmt(p.precio)}</span></div><span class="pc-add">${ico.mas}</span></div>
@@ -510,7 +537,7 @@
     const base = idx != null ? lista[idx] : null;
     const st = base ? { ...base, tops: [...base.tops] } : { pid: p.id, tam: 16, tops: [], picante: p.picante, licor: !!p.conLicor, cant: 1, nota: '', edad: !!p.conLicor && false };
     let edadOk = !!(base && base.licor);
-    const preview = () => vasoDe(p, { tops: st.tops, picante: st.picante, licor: st.licor, escala: TAMANOS.find(t => t.id === st.tam).escala, crema: p.crema });
+    const preview = () => vasoDe(p, { tops: st.tops, picante: st.picante, licor: st.licor, escala: TAMANOS.find(t => t.id === st.tam).escala, crema: p.crema, animar: true });
     const precio = () => lineaPrecio(st) * st.cant;
     abrirSheet(`
       <div class="sh-head"><h2>${esc(p.nombre)}</h2><button class="x" data-a="cerrar" aria-label="Cerrar">${ico.x}</button></div>
@@ -550,7 +577,7 @@
 
     const refrescar = (cupAnim = true) => {
       $('#prevCup').innerHTML = preview();
-      if (cupAnim && !reducir) $('#prevCup svg').animate([{ transform: 'perspective(600px) rotateY(0deg) scale(.92)' }, { transform: 'perspective(600px) rotateY(360deg) scale(1)' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      if (cupAnim && !reducir) { const v = $('#prevCup svg'); v.classList.add('spin'); v.animate([{ transform: 'perspective(600px) rotateY(-22deg) scale(.94)' }, { transform: 'perspective(600px) rotateY(18deg) scale(1.03)' }, { transform: 'perspective(600px) rotateY(0) scale(1)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
       $('#addP').textContent = fmt(precio());
       $('#qn').textContent = st.cant;
       $('#tamTxt').textContent = TAMANOS.find(t => t.id === st.tam).nombre;
