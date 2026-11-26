@@ -1307,6 +1307,10 @@
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => logo.addEventListener(ev, () => clearTimeout(presion)));
   logo.addEventListener('contextmenu', e => e.preventDefault());
 
+  /* Para la portada animada */
+  window.lmVaso = id => vasoDe(prodById(id), { animar: true, fruta: false, tops: id === 'picante' ? ['tajin'] : [] });
+  $('#verIntro').addEventListener('click', () => window.lmIntro && window.lmIntro());
+
   /* ================= Arranque ================= */
   ir();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
