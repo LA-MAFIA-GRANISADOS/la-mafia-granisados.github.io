@@ -1,6 +1,6 @@
 /* Guarda la app para que abra rápido y funcione con mala señal.
    Si cambias archivos, sube el número de VERSION. */
-const VERSION = 'la-mafia-v10';
+const VERSION = 'la-mafia-v11';
 const ARCHIVOS = ['./', './index.html', './css/styles.css', './js/qrcode.js', './js/data.js', './js/fondo.js', './js/app.js', './js/intro.js',
   './manifest.webmanifest', './assets/logo.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './assets/fonts/bricolage-grotesque-latin-standard-normal.woff2', './assets/fonts/figtree-latin-wght-normal.woff2'];

@@ -145,9 +145,31 @@
       <path d="M6 16 C16 10 30 18 44 10" stroke="#B07A45" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
     return '';
   }
-  /* Vaso real (foto recortada) si el producto la tiene; si no, el vaso ilustrado */
-  const vasoFoto = (p, cls = '') => `<img class="vaso-foto ${cls}" src="${p.foto}" alt="" loading="lazy" draggable="false">`;
-  const vasoCli = (p, extra = {}) => p.foto ? vasoFoto(p) : vasoDe(p, extra);
+  /* ===== Vaso 3D (js/vaso3d.js): todos los sabores con el mismo vaso realista y su jeringa =====
+     slot3d deja el vaso ilustrado mientras carga y lo cambia por la foto 3D cuando está lista */
+  const slot3d = (p, extra = {}, cls = '', w = 300, h = 450) =>
+    `<span class="v3 ${cls}" data-v3="${esc(JSON.stringify({ id: p.id, w, h, ...extra }))}">${vasoDe(p, { tops: extra.tops || [], fruta: false })}</span>`;
+  let hidT = 0;
+  function hidratar3D() {
+    hidT = 0;
+    if (!window.LM3D) return;
+    $$('.v3[data-v3]').forEach(el => {
+      const d = JSON.parse(el.dataset.v3); el.removeAttribute('data-v3');
+      const p = prodById(d.id); if (!p) return;
+      const { id, w, h, ...extra } = d;
+      LM3D.foto(LM3D.deProducto(p, extra), w, h).then(url => { el.innerHTML = `<img class="vaso-foto" src="${url}" alt="" draggable="false">`; el.classList.add('v3-ok'); });
+    });
+    $$('.v3live:not(.montado)').forEach(el => {
+      const p = prodById(el.dataset.live); if (!p) return;
+      el.classList.add('montado'); el.innerHTML = '';
+      LM3D.vivo(el, LM3D.deProducto(p, { tops: (el.dataset.tops || '').split(',').filter(Boolean) }), { entrada: true });
+    });
+  }
+  const pedir3D = () => { if (!hidT) hidT = requestAnimationFrame(hidratar3D); };
+  addEventListener('lm3d-listo', pedir3D);
+  new MutationObserver(pedir3D).observe(document.body, { childList: true, subtree: true });
+  let vivoSheet = null;
+  const soltarVivo = () => { if (vivoSheet) { vivoSheet.destruir(); vivoSheet = null; } };
   const vasoDe = (p, extra = {}) => vaso({ c1: p.colores[0], c2: p.colores[1], capas: (p.capas || []).map(c => c[1]), crema: p.crema, paleta: p.paleta, picante: p.picante, licor: !!p.conLicor, fruta: p.fruta, ...extra });
 
   /* ================= Efectos (hielo y estrellas) ================= */
@@ -281,12 +303,13 @@
   /* ================= Hoja modal ================= */
   const sheet = $('#sheet'), backdrop = $('#backdrop');
   function abrirSheet(html) {
+    soltarVivo();
     sheet.onclick = sheet.oninput = sheet.onchange = null;
     $('#sheetBody').innerHTML = html;
     sheet.hidden = backdrop.hidden = false; sheet.scrollTop = 0;
     document.body.style.overflow = 'hidden';
   }
-  const cerrarSheet = () => { sheet.hidden = backdrop.hidden = true; document.body.style.overflow = ''; };
+  const cerrarSheet = () => { soltarVivo(); sheet.hidden = backdrop.hidden = true; document.body.style.overflow = ''; };
   backdrop.addEventListener('click', cerrarSheet);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) cerrarSheet(); });
 
@@ -300,7 +323,7 @@
     const pic = prodById('picante'), nav = prodById('navidena');
     const ING = n => `<img class="ing3d" src="../img/ing/${n}.webp" alt="" draggable="false">`;
     const flotan = lista => `<div class="hero-ing" aria-hidden="true">${lista.map((n, i) => `<span class="hi hi${i}">${ING(n)}</span>`).join('')}</div>`;
-    $('#hero').innerHTML = `
+    if (!$('#hero').dataset.ok) { $('#hero').dataset.ok = 1; $('#hero').innerHTML = `
       <div class="hero">
         <div>
           <p class="hero-k">Para los amantes del</p>
@@ -309,7 +332,7 @@
           <span class="precio-burst">${fmt(pic.precio)}</span>
           <button class="cta" data-p="${pic.id}">Lo quiero</button>
         </div>
-        <div class="hero-cup h3d">${flotan(['mango-cubos', 'chile', 'limon-verde', 'chilito1'])}<div class="giro3d">${vasoFoto(pic, 'grande')}</div></div>
+        <div class="hero-cup h3d">${flotan(['mango-cubos', 'chile', 'limon-verde', 'chilito1'])}<div class="giro3d v3live" data-live="${pic.id}" data-tops="tajin,chamoy">${vasoDe(pic, { tops: ['tajin', 'chamoy'], fruta: false })}</div></div>
       </div>
       <div class="hero h-navidad">
         <div>
@@ -319,7 +342,7 @@
           <span class="precio-burst">${fmt(nav.precio)}</span>
           <button class="cta" data-p="${nav.id}">¡La quiero!</button>
         </div>
-        <div class="hero-cup h3d">${flotan(['baston', 'fresa', 'paleta-corazon', 'fresa-cortada'])}<div class="giro3d">${vasoFoto(nav, 'grande')}</div></div>
+        <div class="hero-cup h3d">${flotan(['baston', 'fresa', 'paleta-corazon', 'fresa-cortada'])}<div class="giro3d v3live" data-live="${nav.id}">${vasoDe(nav, { fruta: false })}</div></div>
       </div>
       <div class="hero h-ruleta">
         <div>
@@ -331,14 +354,14 @@
         <div class="hero-cup"><div class="mini-ruleta">${ruletaSVG()}</div></div>
       </div>`;
     $('#dots').innerHTML = [0, 1, 2].map(i => `<button aria-label="Ir a la promoción ${i + 1}" data-dot="${i}"></button>`).join('');
-    iniciarCarrusel();
+    iniciarCarrusel(); }
     pintarFamilia(); pintarCupon(); pintarEscena();
     $('#chips').innerHTML = CATEGORIAS.map(c => `<button class="chip" data-c="${c.id}" aria-pressed="${c.id === cat}">${esc(c.nombre)}</button>`).join('');
     const lista = PRODUCTOS.filter(p => cat === 'todos' || p.cat === cat);
     $('#grid').innerHTML = lista.map(p => `
       <button class="pos-card cli" data-p="${p.id}" style="--c1:${p.colores[0]};--c2:${p.colores[1]}">
         ${p.real ? '<span class="mas-vendido ig">De su Instagram</span>' : p.conLicor ? '<span class="mas-vendido mayor">+18</span>' : ''}
-        <div class="pc-img"><span class="pc-sombra"></span>${vasoCli(p, { tops: p.picante ? ['tajin'] : [], animar: true })}</div>
+        <div class="pc-img"><span class="pc-sombra"></span>${slot3d(p, { tops: p.picante ? ['tajin'] : [] })}</div>
         <div class="pc-pie"><div><b>${esc(p.nombre)}</b>
           ${p.capas ? `<span class="capas-mini">${p.capas.map(c => `<i style="background:${c[1]}" title="${esc(c[0])}"></i>`).join('')}<em>${esc(p.capas.map(c => c[0]).filter((x, i, a) => a.indexOf(x) === i).join(' · '))}</em></span>` : ''}
           <small class="lleva-mini">${esc((p.lleva || []).join(', '))} ${chiles(p.picante)}</small><span>${fmt(p.precio)}</span></div><span class="pc-add">${ico.mas}</span></div>
@@ -413,8 +436,8 @@
     el.dataset.ok = 1;
     /* Vasos reales a los lados y fruta de verdad flotando a distintas profundidades (sigue al mouse) */
     el.innerHTML = `
-      <div class="lado izq"><div class="gigante"><img src="../img/vasos/arcoiris.webp" alt="" draggable="false"></div></div>
-      <div class="lado der"><div class="gigante"><img src="../img/vasos/tropical.webp" alt="" draggable="false"></div></div>
+      <div class="lado izq"><div class="gigante">${slot3d(prodById('dracula'), {}, '', 600, 900)}</div></div>
+      <div class="lado der"><div class="gigante">${slot3d(prodById('blue'), {}, '', 600, 900)}</div></div>
       ${[['fresa', 'p1'], ['limon', 'p2'], ['gomita1', 'p3'], ['mango', 'p4'], ['gomita5', 'p5'], ['moras', 'p6']].map(([n, c]) => `<div class="pieza ${c}"><img src="../img/ing/${n}.webp" alt="" draggable="false"></div>`).join('')}
       ${Array.from({ length: 14 }, (_, i) => `<i class="gota-f" style="--x:${(i * 53) % 100}%;--d:${(i * .7) % 6}s;--c:${['#FF2E88', '#38BDF8', '#FFD23F', '#B6FF3B'][i % 4]}"></i>`).join('')}`;
   }
@@ -539,7 +562,8 @@
     const base = idx != null ? lista[idx] : null;
     const st = base ? { ...base, tops: [...base.tops] } : { pid: p.id, tam: 16, tops: [], picante: p.picante, licor: !!p.conLicor, cant: 1, nota: '', edad: !!p.conLicor && false };
     let edadOk = !!(base && base.licor);
-    const preview = () => p.foto ? vasoFoto(p, 'prev-foto') : vasoDe(p, { tops: st.tops, picante: st.picante, licor: st.licor, escala: TAMANOS.find(t => t.id === st.tam).escala, crema: p.crema, animar: true });
+    const params3d = () => LM3D.deProducto(p, { tops: st.tops, picante: st.picante, licor: st.licor, escala: TAMANOS.find(t => t.id === st.tam).escala });
+    const preview = () => window.LM3D ? '' : vasoDe(p, { tops: st.tops, picante: st.picante, licor: st.licor, escala: TAMANOS.find(t => t.id === st.tam).escala, crema: p.crema, animar: true });
     const precio = () => lineaPrecio(st) * st.cant;
     abrirSheet(`
       <div class="sh-head"><h2>${esc(p.nombre)}</h2><button class="x" data-a="cerrar" aria-label="Cerrar">${ico.x}</button></div>
@@ -577,9 +601,11 @@
         <button class="cta full" data-a="add" style="flex:1"><span>${base ? 'Actualizar' : 'Agregar'}</span><span id="addP">${fmt(precio())}</span></button>
       </div>`);
 
+    if (window.LM3D) { $('#prevCup').classList.add('prev3d'); vivoSheet = LM3D.vivo($('#prevCup'), params3d(), { entrada: true }); }
     const refrescar = (cupAnim = true) => {
-      $('#prevCup').innerHTML = preview();
-      if (cupAnim && !reducir) { const v = $('#prevCup svg'); v.classList.add('spin'); v.animate([{ transform: 'perspective(600px) rotateY(-22deg) scale(.94)' }, { transform: 'perspective(600px) rotateY(18deg) scale(1.03)' }, { transform: 'perspective(600px) rotateY(0) scale(1)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+      if (vivoSheet) { vivoSheet.actualizar(params3d()); if (cupAnim) vivoSheet.girar(); }
+      else $('#prevCup').innerHTML = preview();
+      if (!vivoSheet && cupAnim && !reducir) { const v = $('#prevCup svg'); v.classList.add('spin'); v.animate([{ transform: 'perspective(600px) rotateY(-22deg) scale(.94)' }, { transform: 'perspective(600px) rotateY(18deg) scale(1.03)' }, { transform: 'perspective(600px) rotateY(0) scale(1)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
       $('#addP').textContent = fmt(precio());
       $('#qn').textContent = st.cant;
       $('#tamTxt').textContent = TAMANOS.find(t => t.id === st.tam).nombre;
@@ -640,7 +666,7 @@
       $('#cuerpoCarrito').innerHTML = carrito.map((it, i) => {
         const p = prodById(it.pid);
         return `<div class="item">
-          <button class="item-img" data-edit="${i}" style="border:0;background:none;padding:0" aria-label="Editar">${vasoDe(p, { tops: it.tops, picante: it.picante, licor: it.licor })}</button>
+          <button class="item-img" data-edit="${i}" style="border:0;background:none;padding:0" aria-label="Editar">${slot3d(p, { tops: it.tops, picante: it.picante, licor: it.licor }, "", 200, 300)}</button>
           <div class="item-i"><b>${esc(p.nombre)}</b><span>${esc(detalle(it))}</span>${it.nota ? `<span>“${esc(it.nota)}”</span>` : ''}</div>
           <div class="item-p">${fmt(lineaPrecio(it) * it.cant)}
             <div class="cant"><button data-iq="${i}" data-d="-1" aria-label="Menos">−</button><b>${it.cant}</b><button data-iq="${i}" data-d="1" aria-label="Más">+</button></div></div>
@@ -1310,7 +1336,7 @@
   logo.addEventListener('contextmenu', e => e.preventDefault());
 
   /* Para la portada animada */
-  window.lmVaso = id => vasoDe(prodById(id), { animar: true, fruta: false, tops: id === 'picante' ? ['tajin'] : [] });
+  window.lmVaso = id => slot3d(prodById(id), { tops: id === 'picante' ? ['tajin'] : [] }, '', 400, 600);
   $('#verIntro').addEventListener('click', () => window.lmIntro && window.lmIntro());
 
   /* ================= 3D: el vaso del destacado y la escena siguen el mouse o la inclinación ================= */
