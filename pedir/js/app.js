@@ -1313,6 +1313,11 @@
 
   /* ================= Arranque ================= */
   ir();
+  /* Desde la landing: pedir/?p=picante abre ese granizado directo */
+  {
+    const q = new URLSearchParams(location.search).get('p'), prod = q && prodById(q);
+    if (prod && vista === 'menu') { history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => abrirProducto(prod), 350); }
+  }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
   }

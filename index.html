@@ -1,241 +1,152 @@
 <!doctype html>
-<html lang="es" data-type="place" data-radius="soft" data-buttons="solid" data-motion>
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>La Mafia Granizados: granizados con y sin licor en Duitama</title>
-<meta name="description" content="Granizados extra fríos con jeringa de sabor y toppings incluidos, en el Romboy de San José, Duitama. El Picante con chamoy y Tajín a $15.000.">
+<title>La Mafia Granizados · Duitama</title>
+<meta name="description" content="Granizados con y sin licor en Duitama. Desliza y conoce cada sabor: El Picante, Edición Drácula, Blue Mafia y más. Jeringa de sabor y toppings incluidos.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="La Mafia Granizados: granizados con y sin licor en Duitama">
-<meta property="og:description" content="Jeringa de sabor y toppings incluidos, en el Romboy de San José.">
+<meta property="og:title" content="La Mafia Granizados · Duitama">
+<meta property="og:description" content="Desliza y conoce cada sabor. Pide desde tu mesa con el QR.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="pedir/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="pedir/icons/apple-touch-icon.png">
-<meta name="theme-color" content="#f5f1ea">
-<!-- <link rel="canonical" href="https://[dominio del cliente]/"> -->
-<meta name="site-kind" content="other">
-<meta name="page-type" content="place">
-<meta name="page-kind" content="place">
+<meta name="theme-color" content="#1a0d05">
 <!-- Los QR impresos de las mesas apuntan a la raíz (…/#mesa-5) y el personal entra con …/#barra:
-     se mandan a la app de pedidos, que ahora vive en pedir/ -->
-<script>(function(){var h=location.hash.slice(1);if(/^(mesa-\d{1,3}|barra|qr|inventario|ventas|menu|pedido)/.test(h)){location.replace('pedir/'+location.search+'#'+h);}})();</script>
+     se mandan a la app de pedidos, que vive en pedir/ -->
+<script>(function(){var h=location.hash.slice(1);if(/^(mesa-\d{1,3}|barra|pedidos|reportes|inventario|opiniones|mesas|menu|pedido)$/.test(h)){location.replace('pedir/'+location.search+'#'+h);}})();</script>
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-display: swap; font-weight: 200 800; font-stretch: 75% 100%;
-  src: url(assets/fonts/bricolage-grotesque-latin-standard-normal.woff2) format("woff2-variations"); }
-@font-face { font-family: "Figtree"; font-style: normal; font-display: swap; font-weight: 300 900;
-  src: url(assets/fonts/figtree-latin-wght-normal.woff2) format("woff2-variations"); }
-</style>
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
-<style>
-:root {
-  --p-bg: #f5f1ea; --p-surface: #ebe5da; --p-ink: #161414; --p-muted: #686563;
-  --p-accent: #e0561a; --p-accent-ink: #111111; --p-action: #e0561a; --p-action-ink: #111111;
-  --p-inv-bg: #161414; --p-inv-surface: #232020; --p-inv-ink: #f5f1ea; --p-inv-muted: #979490;
-  --p-inv-accent: #e0561a; --p-inv-accent-ink: #111111; --p-inv-action: #e0561a; --p-inv-action-ink: #111111;
-  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-text: "Figtree", system-ui, sans-serif;
-  --display-weight: 400;
-  --display-tracking: -0.03em;
-}
-</style>
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="assets/moments/moments.js">
-<link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
-<style>
-  /* el logo del cliente (círculo) en lugar de la marca dealt */
-  .nav__logo img { width: 32px; height: 32px; border-radius: 50%; display: block; }
-  .menu-card .panel { --p-h: 220px; }
-  #sabores .section-head--split { margin-bottom: var(--s-6); }
-  #sabores .lm-strip { margin-top: var(--s-6); }
-  #sabores .t-label { margin-bottom: var(--s-3); }
-  .ground-brand .closing__links h3, .ground-brand .footer__legal { color: var(--ink); }
-  @media (max-width: 639px) {
-    #sabores .lm-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    #sabores .lm-strip > .pl-photo { grid-column: auto; }
-  }
-</style>
+<link rel="stylesheet" href="css/landing.css?v=3">
+<link rel="preload" as="image" href="img/vasos/picante.webp">
 </head>
 <body>
-<!-- type: place (bar de granizados, Duitama)
-     deal: hero place (impreso), nav nav-cards, close close-word on colour-band, footer footer-visit, rhythm colour-band,
-           buttons solid, mark petal (no usado: el cliente tiene logo), offer strip, place story, type moment name, rooms no usado
-     palette: brand del cliente (logo: negro y naranja) sobre un fondo claro; type bricolage
-     moments: word-highlight en #noche -->
-<header class="nav">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">Ir al contenido</a>
-    <a class="nav__logo" href="#top"><img src="assets/logo-96.png" alt="" width="32" height="32">La Mafia Granizados</a>
-    <nav class="nav__links" aria-label="Principal">
-      <div class="nav__item">
-        <a class="nav__link" href="#sabores">Sabores <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <div class="nav__menu">
-          <div class="wrap grid">
-            <a class="menu-card span-4" href="#sabores">
-              <div class="panel"><img class="frame__img" src="img/par-neon.jpg" alt="Dos granizados de mango y fresa bajo luz de neón azul" loading="lazy"></div>
-              <span class="t-card">El Picante</span>
-              <span class="t-small muted">Mango, chamoy y Tajín, $15.000</span>
-            </a>
-            <a class="menu-card span-4" href="#sabores">
-              <div class="panel"><img class="frame__img" src="img/navidad-par.jpg" alt="Dos granizados navideños con bastón de caramelo y paleta" loading="lazy"></div>
-              <span class="t-card">Edición Navideña</span>
-              <span class="t-small muted">Con o sin licor, $16.000</span>
-            </a>
-            <a class="menu-card span-4" href="#barra">
-              <div class="panel"><img class="frame__img" src="img/siropes.jpg" alt="Frascos de sirope rojo y naranja sobre la barra" loading="lazy"></div>
-              <span class="t-card">La barra de toppings</span>
-              <span class="t-small muted">Gomitas, chamoy y escarcha incluidos</span>
-            </a>
-          </div>
-        </div>
-      </div>
-      <div class="nav__item"><a class="nav__link" href="#barra">La barra</a></div>
-      <div class="nav__item"><a class="nav__link" href="#visit">Visítanos</a></div>
-    </nav>
-    <div class="nav__actions">
-      <a class="btn btn--primary" href="pedir/">Hacer mi pedido</a>
-    </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menú">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </button>
-  </div>
+<a class="saltar" href="#sabor">Ir al contenido</a>
+
+<header class="top">
+  <a class="marca" href="#sabor"><img src="assets/logo-96.png" alt="" width="40" height="40"><span>La Mafia<small>Granizados · Duitama</small></span></a>
+  <nav class="top__links" aria-label="Principal">
+    <a href="#sabor">Sabores</a>
+    <a href="#todos">Todos</a>
+    <a href="#barra">La barra</a>
+    <a href="#visitanos">Visítanos</a>
+  </nav>
+  <a class="btn btn--claro" href="pedir/">Hacer mi pedido</a>
 </header>
 
-<main id="top">
-  <section class="hero hero--place" data-enter aria-labelledby="hero-h">
-    <img class="hero__bg" data-phone-fill src="img/barra-toppings.jpg" alt="La barra de toppings con gomitas, y una fila de granizados de colores con borde escarchado" style="--ly-pos: 50% 74%" fetchpriority="high" data-source="client" data-subject="la barra de La Mafia Granizados">
-    <div class="wrap"><div class="hero-text">
-      <div class="hero__text">
-        <h1 id="hero-h">Granizados con y sin licor en Duitama</h1>
-        <p class="hero__lead">En el Romboy de San José, junto al Oka Pollo. El Picante, con chamoy y Tajín, vale $15.000.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="pedir/">Hacer mi pedido<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
-      </div>
-    </div></div>
-  </section>
+<main>
+  <!-- ============ UNIVERSO DE SABORES ============ -->
+  <section class="universo" id="sabor" aria-roledescription="carrusel" aria-label="Sabores de La Mafia">
+    <div class="fondo" aria-hidden="true"><div class="fondo__luz"></div><div class="fondo__grano"></div></div>
+    <p class="palabra" aria-hidden="true"></p>
+    <div class="flotan" aria-hidden="true"></div>
 
-  <section class="section" id="visit" data-place="visit" aria-labelledby="visit-h">
-    <div class="wrap grid grid--top">
-      <div class="visit span-6">
-        <div class="visit__head"><h2 id="visit-h">Visítanos</h2></div>
-        <div class="visit__cols">
-          <div class="visit__col stack-4">
-            <address class="visit__address">Transversal 21, San José<br>Junto al Oka Pollo, Duitama</address>
-            <a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=La%20Mafia%20Granizados%20Transversal%2021%20Duitama">Cómo llegar</a>
-          </div>
-          <div class="visit__col">
-            <dl class="hours" data-tz="America/Bogota" data-assumed><dt>Lunes a jueves</dt><dd>3 a 10 pm</dd><dt>Viernes y sábado</dt><dd>3 pm a 12 am</dd><dt>Domingo</dt><dd>2 a 10 pm</dd></dl>
-          </div>
+    <div class="escena">
+      <div class="info">
+        <p class="info__tag"><span class="info__num">01</span><span class="info__sep"></span><span class="info__tag-txt"></span></p>
+        <h1 class="info__nombre"></h1>
+        <p class="info__desc"></p>
+        <ul class="info__lleva"></ul>
+        <div class="info__compra">
+          <p class="info__precio"></p>
+          <a class="btn btn--sabor" href="pedir/">Pedir este granizado</a>
         </div>
-        <ul class="visit__rows">
-          <li><span>WhatsApp</span><span><a class="link" href="https://wa.me/573122085649">312 208 5649</a></span></li>
-          <li><span>En la mesa</span><span>Escanea el QR y pide desde el celular</span></li>
-        </ul>
       </div>
-      <figure class="pl-photo pl-photo--end span-6 start-7" style="--pl-r: 1"><img src="img/fachada.jpg" alt="La fachada de La Mafia Granizados de noche, con el letrero iluminado y luces azules" loading="lazy" data-source="client"></figure>
+
+      <div class="vaso-zona">
+        <div class="vaso-halo" aria-hidden="true"></div>
+        <div class="vaso"><div class="vaso__giro"><img class="vaso__img" src="img/vasos/picante.webp" alt="" width="349" height="878" fetchpriority="high"></div><div class="vaso__sombra" aria-hidden="true"></div></div>
+      </div>
+
+      <dl class="ficha">
+        <div><dt>Jeringa de sabor</dt><dd>Incluida</dd></div>
+        <div><dt>Toppings</dt><dd>Incluidos</dd></div>
+        <div><dt>Licor</dt><dd class="ficha__licor">Opcional</dd></div>
+        <div><dt>Tamaño</dt><dd>16 onzas</dd></div>
+      </dl>
     </div>
+
+    <div class="control">
+      <button class="flecha" type="button" data-ir="-1" aria-label="Sabor anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="minis" role="tablist" aria-label="Elige un sabor"></div>
+      <button class="flecha" type="button" data-ir="1" aria-label="Sabor siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p class="pista" aria-hidden="true">Desliza para cambiar de sabor</p>
+    <p class="sr-only" aria-live="polite" id="anuncio"></p>
   </section>
 
-  <section class="section" id="sabores" style="--hm: 2" aria-labelledby="sabores-h">
-    <div class="wrap">
-      <div class="section-head--split">
-        <div><h2 id="sabores-h">Los granizados de la casa</h2><p>Jeringa de sabor y toppings en cada vaso.</p></div>
-        <a class="link" href="https://www.instagram.com/lamafiagranizados/">Ver en Instagram</a>
+  <!-- ============ ANILLO 3D CON TODOS LOS VASOS ============ -->
+  <section class="anillo-sec" id="todos" aria-labelledby="todos-h">
+    <div class="envoltura anillo__cab">
+      <p class="eti">Todos los vasos son de verdad</p>
+      <h2 id="todos-h">Gira la barra y escoge el tuyo</h2>
+    </div>
+    <div class="anillo-escena" aria-label="Arrastra para girar los vasos">
+      <div class="anillo"></div>
+      <div class="anillo__piso" aria-hidden="true"></div>
+    </div>
+    <p class="anillo__pista">Arrastra para girar · toca un vaso para verlo de cerca</p>
+  </section>
+
+  <!-- ============ FOTOS REALES ============ -->
+  <section class="barra" id="barra" aria-labelledby="barra-h">
+    <div class="envoltura barra__cab">
+      <div>
+        <p class="eti">Fotos de la barra</p>
+        <h2 id="barra-h">Así salen de la barra</h2>
       </div>
-      <div class="grid grid--top">
-        <div class="span-4">
-          <p class="t-label">Ediciones</p>
-          <ul class="rows">
-            <li><span class="rows__name">El Picante</span><span class="rows__value">$15.000</span><p class="muted">Mango, chamoy y Tajín en el borde</p></li>
-            <li><span class="rows__name">Edición Drácula</span><span class="rows__value">$16.000</span><p class="muted">Cremoso, con paleta Drácula, 16 onzas</p></li>
-            <li><span class="rows__name">Edición Navideña</span><span class="rows__value">$16.000</span><p class="muted">Con bastón de caramelo y paleta</p></li>
-          </ul>
-        </div>
-        <div class="span-4">
-          <p class="t-label">En cada vaso</p>
-          <ul class="rows">
-            <li><span class="rows__name">Jeringa de sabor</span><span class="rows__value">Incluida</span><p class="muted">Clavada arriba, para echarla al gusto</p></li>
-            <li><span class="rows__name">Toppings</span><span class="rows__value">Incluidos</span><p class="muted">Gomitas, chamoy, escarcha y más</p></li>
-            <li><span class="rows__name">Licor</span><span class="rows__value">Opcional</span><p class="muted">Cualquier sabor, si eres mayor de 18</p></li>
-          </ul>
-        </div>
-        <div class="span-4">
-          <p class="t-label">Formas de pago</p>
-          <ul class="rows" data-assumed>
-            <li><span class="rows__name">Efectivo</span><span class="rows__value">Sí</span><p class="muted">En la barra o en la mesa</p></li>
-            <li><span class="rows__name">Nequi y Daviplata</span><span class="rows__value">Sí</span><p class="muted">Al pedir desde el celular</p></li>
-            <li><span class="rows__name">Tarjeta</span><span class="rows__value">Sí</span><p class="muted">Débito o crédito</p></li>
-          </ul>
-        </div>
-      </div>
-      <div class="grid lm-strip">
-        <a class="pl-photo span-3" style="--pl-r: 1" href="pedir/"><img src="img/vaso-chamoy.jpg" alt="Granizado amarillo y azul con borde de chamoy y gomitas" loading="lazy"></a>
-        <a class="pl-photo span-3" style="--pl-r: 1" href="pedir/"><img src="img/vaso-partido.jpg" alt="Granizado de colores con jeringa y pitillo azul frente a la pantalla del partido" loading="lazy"></a>
-        <a class="pl-photo span-3" style="--pl-r: 1" href="pedir/"><img src="img/fila-vasos.jpg" alt="Una fila de granizados con borde escarchado sobre la barra" loading="lazy"></a>
-        <a class="pl-photo span-3" style="--pl-r: 1" href="pedir/"><img src="img/vaso-navidad.jpg" alt="Granizado navideño con crema, bastón de caramelo y paleta" loading="lazy"></a>
+      <p class="barra__txt">Borde escarchado, jeringa de sabor clavada arriba y toppings sin cobro aparte. Lo armas a tu gusto y lo tomas con o sin licor.</p>
+    </div>
+    <div class="cinta" tabindex="0" aria-label="Fotos de La Mafia Granizados">
+      <div class="cinta__pista">
+        <img src="img/vaso-chamoy.jpg" alt="Granizado amarillo y azul con borde de chamoy y gomitas" loading="lazy" width="800" height="800">
+        <img src="img/par-neon.jpg" alt="Dos granizados de mango y fresa bajo luz de neón azul" loading="lazy" width="900" height="675">
+        <img src="img/vaso-partido.jpg" alt="Granizado de colores con jeringa y pitillo azul frente a la pantalla del partido" loading="lazy" width="800" height="800">
+        <img src="img/barra-vasos.jpg" alt="Vasos de granizado de colores en fila sobre la barra" loading="lazy" width="900" height="675">
+        <img src="img/vaso-navidad.jpg" alt="Granizado navideño con crema, bastón de caramelo y paleta" loading="lazy" width="800" height="800">
+        <img src="img/servido.jpg" alt="Una mano con guante rosado entrega un granizado con jeringa" loading="lazy" width="1200" height="900">
+        <img src="img/fila-vasos.jpg" alt="Una fila de granizados con borde escarchado" loading="lazy" width="800" height="800">
+        <img src="img/siropes.jpg" alt="Frascos de sirope rojo y naranja sobre la barra" loading="lazy" width="900" height="675">
+        <img src="img/navidad-par.jpg" alt="Dos granizados navideños con bastón de caramelo" loading="lazy" width="900" height="675">
+        <img src="img/licores.jpg" alt="Botellas de licor junto a la barra de toppings" loading="lazy" width="900" height="675">
       </div>
     </div>
+    <div class="envoltura"><a class="enlace" href="https://www.instagram.com/lamafiagranizados/">Ver más en Instagram <span aria-hidden="true">→</span></a></div>
   </section>
 
-  <section class="section statement" id="noche" data-moment="word-highlight" aria-label="La idea">
-    <div class="wrap">
-      <p class="t-label">Desde el 13 de junio</p>
-      <p class="mo-wh__text">Abrimos en el Romboy de San José con una idea sencilla: granizados extra fríos, jeringa de sabor y toppings sin cobro aparte, para tomarse en la <strong>noche</strong> con o sin licor.</p>
-    </div>
-  </section>
-
-  <section class="section" id="barra" aria-labelledby="barra-h">
-    <div class="wrap grid grid--top">
-      <div class="span-6 stack-5">
-        <h2 id="barra-h">La barra de toppings</h2>
-        <p class="t-lead">Detrás del vidrio hay frascos de gomitas, chamoy, siropes y escarcha. Eliges el sabor, te armamos el vaso con borde de colores, la jeringa clavada arriba y un pitillo largo. Lo pides en la barra o desde el QR de tu mesa.</p>
-        <p><a class="link" href="pedir/">Ver el menú completo</a></p>
+  <!-- ============ VISÍTANOS ============ -->
+  <section class="visita" id="visitanos" aria-labelledby="visita-h">
+    <div class="envoltura visita__rejilla">
+      <figure class="visita__foto"><img src="img/fachada.jpg" alt="La fachada de La Mafia Granizados de noche, con el letrero iluminado" loading="lazy" width="1200" height="900"></figure>
+      <div class="visita__datos">
+        <p class="eti">Desde el 13 de junio</p>
+        <h2 id="visita-h">Visítanos en el Romboy de San José</h2>
+        <p class="visita__dir">Transversal 21 #20A-23<br>Junto al Oka Pollo, sector UPTC · Duitama</p>
+        <dl class="horario">
+          <div><dt>Lunes a jueves</dt><dd>3 a 10 pm</dd></div>
+          <div><dt>Viernes y sábado</dt><dd>3 pm a 12 am</dd></div>
+          <div><dt>Domingo</dt><dd>2 a 10 pm</dd></div>
+        </dl>
+        <div class="visita__botones">
+          <a class="btn btn--naranja" href="https://www.google.com/maps/search/?api=1&amp;query=La%20Mafia%20Granizados%20Transversal%2021%20Duitama">Cómo llegar</a>
+          <a class="btn btn--linea" href="https://wa.me/573122085649">WhatsApp 312 208 5649</a>
+        </div>
       </div>
-      <a class="pl-photo pl-photo--end span-6 start-7" style="--pl-r: 1" href="pedir/"><img src="img/servido.jpg" alt="Una mano con guante rosado entrega un granizado con jeringa y pitillo amarillo" loading="lazy"></a>
     </div>
   </section>
 </main>
 
-<footer class="footer closing footer--visit ground-brand" id="contact" aria-labelledby="close-h">
-  <div class="wrap">
-    <div class="closing__cta close--word">
-      <div class="section-head--split">
-        <div><h2 id="close-h">Pide el tuyo esta noche</h2><p class="t-lead">Desde la mesa con el QR, o para llevar desde tu celular.</p></div>
-        <a class="btn btn--primary" href="pedir/">Hacer mi pedido<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-      </div>
-      <p class="close__word" aria-hidden="true">La Mafia</p>
-    </div>
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-6 stack-4">
-          <address class="footer__address">Transversal 21, San José, Duitama</address>
-          <p><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=La%20Mafia%20Granizados%20Transversal%2021%20Duitama">Cómo llegar</a></p>
-          <p><a class="link" href="https://www.instagram.com/lamafiagranizados/">Síguenos en Instagram</a></p>
-        </div>
-        <div class="span-6 start-7 stack-4">
-          <h3>Horario</h3>
-          <dl class="hours" data-tz="America/Bogota" data-assumed><dt>Lunes a jueves</dt><dd>3 a 10 pm</dd><dt>Viernes y sábado</dt><dd>3 pm a 12 am</dd><dt>Domingo</dt><dd>2 a 10 pm</dd></dl>
-        </div>
-      </div>
-      <div class="footer__legal">
-        <span>&copy; 2026 La Mafia Granizados</span>
-      </div>
-    </div>
+<footer class="pie">
+  <div class="envoltura pie__fila">
+    <span>© 2026 La Mafia Granizados</span>
+    <span>Licor solo para mayores de 18 · Tómalo con responsabilidad</span>
+    <a href="https://www.instagram.com/lamafiagranizados/">@lamafiagranizados</a>
   </div>
 </footer>
-<nav class="actionbar" aria-label="Acciones rápidas">
-  <a class="btn btn--primary" href="pedir/">Hacer mi pedido</a>
-</nav>
-<script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
+
+<a class="pedir-fijo btn btn--naranja" href="pedir/">Hacer mi pedido</a>
+
+<script src="js/landing.js?v=3"></script>
 </body>
 </html>
