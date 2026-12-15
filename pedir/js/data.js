@@ -19,6 +19,7 @@ const NEGOCIO = {
 
 const CATEGORIAS = [
   { id: 'todos', nombre: 'Todo' },
+  { id: 'navidad', nombre: 'Navidad' },
   { id: 'picantes', nombre: 'Picantes' },
   { id: 'cremosos', nombre: 'Cremosos' },
   { id: 'clasicos', nombre: 'Clásicos' },
@@ -29,8 +30,21 @@ const CATEGORIAS = [
    lleva: lo que contiene (se muestra al cliente) · paleta: color de la paleta o null
    Las capas y lo que lleva cada uno son de ejemplo: ajústalos con la receta real. */
 const PRODUCTOS = [
+  /* foto: el vaso real recortado de su Instagram (carpeta img/vasos de la raíz del sitio) */
   {
-    id: 'picante', capas: [['Mango', '#FFB31A'], ['Maracuyá', '#FFD23F'], ['Chamoy', '#D0182F']], lleva: ['Granizado de mango y maracuyá', 'Paleta de lulo-mango', 'Chamoy', 'Tajín en el borde', 'Trocitos de mango'], fruta: 'mango', insumos: { pulpaMango: 1, paleta: 1 },  nombre: 'El Picante', cat: 'picantes', precio: 15000, real: true,
+    id: 'navidena', foto: '../img/vasos/navidad.webp', capas: [['Fresa', '#FF4D7E'], ['Crema', '#FFF1F3'], ['Fresa', '#D0182F']], lleva: ['Granizado cremoso de fresa', 'Crema batida', 'Bastón de caramelo', 'Paleta', 'Gomitas navideñas'], fruta: 'fresa', insumos: { pulpaFresa: 1, leche: 1, paleta: 1 },  nombre: 'Edición Navideña', cat: 'navidad', precio: 16000, real: true,
+    tag: 'Solo en diciembre',
+    desc: 'Cremoso de fresa con bastón de caramelo, paleta y gomitas navideñas. Con o sin licor.',
+    colores: ['#FF4A5C', '#BE0A22'], paleta: '#FF2E63', crema: true, picante: 0, licorOk: true
+  },
+  {
+    id: 'grinch', foto: '../img/vasos/grinch.webp', capas: [['Limón', '#D9F99D'], ['Crema', '#F7FEE7'], ['Limón', '#65A30D']], lleva: ['Granizado cremoso de limón', 'Crema batida', 'Bastón de caramelo', 'Paleta', 'Gomitas'], fruta: 'limon', insumos: { limon: 2, leche: 1, paleta: 1 },  nombre: 'Edición Grinch', cat: 'navidad', precio: 16000,
+    tag: 'Solo en diciembre',
+    desc: 'La navideña en verde: limón, crema, bastón de caramelo y gomitas por encima.',
+    colores: ['#9BE84F', '#2C9C3B'], paleta: '#FF2E63', crema: true, picante: 0, licorOk: true
+  },
+  {
+    id: 'picante', foto: '../img/vasos/picante.webp', capas: [['Mango', '#FFB31A'], ['Maracuyá', '#FFD23F'], ['Chamoy', '#D0182F']], lleva: ['Granizado de mango y maracuyá', 'Paleta de lulo-mango', 'Chamoy', 'Tajín en el borde', 'Trocitos de mango'], fruta: 'mango', insumos: { pulpaMango: 1, paleta: 1 },  nombre: 'El Picante', cat: 'picantes', precio: 15000, real: true,
     tag: 'Favorito de la familia',
     desc: 'Granizado de mango con paleta de lulo mango, chamoy y Tajín en el borde.',
     colores: ['#FFB31A', '#FF6A00'], paleta: '#FFD23F', crema: false, picante: 2, licorOk: true

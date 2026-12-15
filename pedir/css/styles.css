@@ -949,3 +949,62 @@ button:active,a.top-btn:active{transform:translateY(0) scale(.98)}
 .top-btn,.cta,.mas,.badge-n,.paso.ok i{color:var(--accion-ink)}
 .cta{background:var(--mag);box-shadow:0 8px 20px rgba(224,86,26,.28)}
 .cta:hover{background:#ea6a30}
+
+/* ============================================================
+   3D CON VASOS REALES (fotos recortadas de su Instagram)
+   --mx / --my van de -0.5 a 0.5 según el mouse o la inclinación
+   ============================================================ */
+.vaso-foto{display:block;height:100%;width:auto;max-width:100%;object-fit:contain;-webkit-user-drag:none;user-select:none;
+  filter:drop-shadow(0 18px 22px rgba(0,0,0,.5))}
+/* destacado: vaso que gira en 3D + fruta real a distintas profundidades */
+.hero-cup.h3d{position:relative;perspective:900px;height:300px}
+.giro3d{height:100%;transform-style:preserve-3d;display:grid;place-items:center;
+  transform:rotateY(calc(var(--mx,0) * 40deg)) rotateX(calc(var(--my,0) * -18deg));transition:transform .2s ease-out}
+.vaso-foto.grande{height:100%;animation:flota3d 4.5s ease-in-out infinite alternate;filter:drop-shadow(0 26px 26px rgba(0,0,0,.55)) drop-shadow(0 0 30px rgba(255,255,255,.08))}
+@keyframes flota3d{from{transform:translateY(-8px) rotateZ(-2deg)}to{transform:translateY(8px) rotateZ(2deg)}}
+.hero-ing{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d}
+.hi{position:absolute;width:var(--t,80px);transform:translate3d(calc(var(--mx,0) * var(--pz) * -1px),calc(var(--my,0) * var(--pz) * -.7px),var(--z,0)) rotate(var(--r,0deg));
+  filter:drop-shadow(0 12px 14px rgba(0,0,0,.45))}
+.hi img{width:100%;height:auto;max-height:calc(var(--t,80px) * 1.2);object-fit:contain;animation:flota3d calc(4s + var(--k,0) * .8s) ease-in-out infinite alternate}
+.hi0{--t:90px;--z:120px;--pz:60;--r:-14deg;--k:0;left:-2%;top:8%}
+.hi1{--t:110px;--z:60px;--pz:40;--r:20deg;--k:1;right:-4%;top:2%}
+.hi2{--t:64px;--z:160px;--pz:80;--r:0deg;--k:2;right:2%;bottom:6%}
+.hi3{--t:70px;--z:-120px;--pz:-30;--r:-30deg;--k:3;left:6%;bottom:2%;filter:blur(2px) drop-shadow(0 10px 10px rgba(0,0,0,.4))}
+/* la Navideña reemplaza a la Drácula en el carrusel */
+.h-navidad{background:radial-gradient(circle at 78% 35%,rgba(255,74,92,.5),transparent 55%),linear-gradient(140deg,#3a0a12 0%,#1c0a0e 60%,#100c0c 100%)}
+.h-navidad .hero-k{color:#ff8a96}
+/* tarjetas: el vaso real salta hacia la cámara al pasar el mouse (como el ilustrado) */
+.pos-card.cli .pc-img .vaso-foto{position:relative;height:190px;transition:transform 1s cubic-bezier(.2,.8,.2,1),filter .4s;transform:translateZ(0)}
+.pos-card.cli:hover .pc-img .vaso-foto,.pos-card.cli.girar .pc-img .vaso-foto{transform:translateZ(80px) translateY(-14px) scale(1.12) rotateY(calc(var(--ry,0deg) * -1.5));filter:drop-shadow(0 28px 24px rgba(0,0,0,.6))}
+/* hoja del producto: vaso real con giro 3D al abrir */
+.prev .vaso-foto.prev-foto{height:100%;animation:entra3d .9s cubic-bezier(.16,1.1,.3,1) both,flota3d 4.5s 1s ease-in-out infinite alternate}
+@keyframes entra3d{from{opacity:0;transform:perspective(800px) rotateY(-120deg) translateZ(-200px) scale(.7)}}
+/* escena de fondo: vasos reales gigantes y fruta de verdad con profundidad */
+#escena{perspective:1000px}
+.gigante img{width:100%;height:auto;filter:drop-shadow(0 30px 60px rgba(0,0,0,.55)) saturate(1.1);-webkit-user-drag:none}
+.lado{transform-style:preserve-3d}
+.lado.izq{transform:rotate(-10deg) translate3d(calc(var(--mx,0) * 40px),calc(var(--my,0) * 30px),0) rotateY(calc(var(--mx,0) * 20deg))}
+.lado.der{transform:rotate(10deg) translate3d(calc(var(--mx,0) * 40px),calc(var(--my,0) * 30px),0) rotateY(calc(var(--mx,0) * 20deg))}
+.pieza{position:absolute;width:var(--t);pointer-events:none;transform:translate3d(calc(var(--mx,0) * var(--pz) * -1px),calc(var(--my,0) * var(--pz) * -.8px),var(--z)) rotate(var(--r));
+  filter:drop-shadow(0 18px 20px rgba(0,0,0,.5))}
+.pieza img{width:100%;height:auto;animation:flota3d calc(5s + var(--k) * .9s) ease-in-out infinite alternate}
+.pieza.p1{--t:120px;--z:150px;--pz:90;--r:-12deg;--k:0;left:3vw;bottom:6vh}
+.pieza.p2{--t:110px;--z:40px;--pz:50;--r:18deg;--k:1;right:3vw;bottom:8vh}
+.pieza.p3{--t:70px;--z:220px;--pz:120;--r:-20deg;--k:2;left:14vw;top:18vh}
+.pieza.p4{--t:130px;--z:-200px;--pz:-40;--r:10deg;--k:3;right:12vw;top:14vh;filter:blur(3px) drop-shadow(0 14px 16px rgba(0,0,0,.4))}
+.pieza.p5{--t:64px;--z:100px;--pz:70;--r:24deg;--k:4;right:20vw;bottom:30vh}
+.pieza.p6{--t:96px;--z:-120px;--pz:-20;--r:0deg;--k:5;left:22vw;bottom:22vh;filter:blur(2px) drop-shadow(0 14px 16px rgba(0,0,0,.4))}
+@media(max-width:980px){.pieza{display:none}}
+@media(max-width:380px){.hero-cup.h3d{height:220px}}
+@media (prefers-reduced-motion:reduce){.giro3d,.lado,.pieza,.hi{transform:none!important}}
+/* alturas fijas: en grid la altura en % no se respeta */
+.giro3d{display:flex;justify-content:center;align-items:center;height:100%}
+.giro3d .vaso-foto.grande{height:100%;max-height:100%}
+#prevCup:has(.prev-foto){display:flex!important;justify-content:center;align-items:center}
+#prevCup .prev-foto{height:100%;max-height:100%}
+.hero-cup.h3d{overflow:visible}
+.hero-cup.h3d{display:block}
+.giro3d{height:300px}
+@media(max-width:380px){.giro3d{height:220px}}
+#prevCup .prev-foto{height:min(240px,100%)}
+.prev:has(.prev-foto) #prevCup{height:240px!important;margin-top:10px}
